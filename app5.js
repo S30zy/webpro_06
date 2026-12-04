@@ -3,6 +3,7 @@ const app = express();
 
 app.set('view engine', 'ejs');
 app.use("/public", express.static(__dirname + "/public"));
+app.use(express.urlencoded({ extended: true }));
 let station = [
   { id:1, code:"JE01", name:"東京駅"},
   { id:2, code:"JE07", name:"舞浜駅"},
@@ -21,16 +22,62 @@ let station2 = [
   { id:6, code:"JE17", name:"千葉みなと駅", change:"千葉都市モノレール", passengers:16602, distance:39.0 },
   { id:7, code:"JE18", name:"蘇我駅", change:"内房線，外房線", passengers:31328, distance:43.0 },
 ];
+
+let nextId = station2.length + 1;
+
+// 一覧表示
 app.get("/keiyo2", (req, res) => {
-  // 本来ならここにDBとのやり取りが入る
-  res.render('keiyo2', {data: station2} );
+  res.render('keiyo2', {data: station2});
 });
 
+// 新規登録画面
+app.get("/keiyo2/create", (req, res) => {
+  res.redirect("/public/keiyo2_new.html");
+});
+
+// 新規登録処理
+app.post("/keiyo2", (req, res) => {
+  station2.push({
+    id: nextId,
+    code: req.body.code,
+    name: req.body.name,
+    change: req.body.change,
+    passengers: Number(req.body.passengers),
+    distance: Number(req.body.distance)
+  });
+  nextId += 1;
+  res.redirect("/keiyo2");
+});
+
+// 詳細表示
 app.get("/keiyo2/:number", (req, res) => {
-  // 本来ならここにDBとのやり取りが入る
   const number = req.params.number;
-  const detail = station2[ number ];
-  res.render('keiyo2_detail', {data: detail} );
+  const detail = station2[number];
+  res.render('keiyo2_detail', {id: number, data: detail});
+});
+
+// 編集画面
+app.get("/keiyo2/edit/:number", (req, res) => {
+  const number = req.params.number;
+  const detail = station2[number];
+  res.render('keiyo2_edit', {id: number, data: detail});
+});
+
+// 更新処理
+app.post("/keiyo2/update/:number", (req, res) => {
+  const number = req.params.number;
+  station2[number].code = req.body.code;
+  station2[number].name = req.body.name;
+  station2[number].change = req.body.change;
+  station2[number].passengers = Number(req.body.passengers);
+  station2[number].distance = Number(req.body.distance);
+  res.redirect("/keiyo2");
+});
+// 削除処理
+app.get("/keiyo2/delete/:number", (req, res) => {
+  const number = req.params.number;
+  station2.splice(number, 1);
+  res.redirect("/keiyo2");
 });
 
 app.get("/keiyo", (req, res) => {
