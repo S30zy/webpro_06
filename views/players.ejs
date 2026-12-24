@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>プロ・注目選手紹介システム</title>
+</head>
+<body>
+  <h1>歴代所属チームのプロ・注目選手紹介システム</h1>
+
+  <table border="1">
+    <tr>
+      <th>選手名</th>
+      <th>区分</th>
+      <th>自分と共通する所属チーム</th>
+      <th>現在の所属チーム</th>
+    </tr>
+
+    <% for(let i = 0; i < data.length; i++) { %>
+    <tr>
+　　　<td><a href="/players/<%= i %>"><%= data[i].name %></a></td>
+      <td><%= data[i].status %></td>
+      <td><%= data[i].team %></td>
+      <td><%= data[i].currentTeam %></td>
+    </tr>
+    <% } %>
+
+  </table>
+</body>
+</html>

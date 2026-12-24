@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>選手新規登録</title>
+</head>
+<body>
+  <h2>選手新規登録</h2>
+
+  <form action="/players" method="POST">
+    選手名：
+    <input type="text" name="name" required><br>
+
+    区分：
+    <select name="status">
+      <option value="プロ野球選手">プロ野球選手</option>
+      <option value="プロ注目選手">プロ注目選手</option>
+    </select><br>
+
+    自分と共通する所属チーム：
+    <input type="text" name="team"><br>
+
+    現在の所属チーム：
+    <input type="text" name="currentTeam"><br>
+
+    過去の所属チーム：
+    <input type="text" name="pastTeam"><br>
+
+    ポジション：
+    <input type="text" name="position"><br>
+
+    身長（cm）：
+    <input type="number" name="height"><br>
+
+    体重（kg）：
+    <input type="number" name="weight"><br>
+
+    投打：
+    <input type="text" name="throwbat"><br>
+
+    ドラフト指名年・予定年：
+    <input type="number" name="draftYear"><br>
+
+    ドラフト指名順位・評価ランク：
+    <input type="text" name="draftRank"><br>
+
+    情報の参照元URL：
+    <input type="url" name="source"><br>
+
+    <input type="submit" value="登録">
+  </form>
+
+  <a href="/players">選手一覧に戻る</a>
+</body>
+</html>
