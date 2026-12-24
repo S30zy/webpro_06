@@ -21,7 +21,14 @@
     <tr><td>投打</td><td><%= data.throwbat %></td></tr>
     <tr><td>ドラフト指名年・予定年</td><td><%= data.draftYear %>年</td></tr>
     <tr><td>ドラフト指名順位・評価ランク</td><td><%= data.draftRank %></td></tr>
-    <tr><td>情報の参照元</td><td><%= data.source %></td></tr>
+   <tr>
+  <td>情報の参照元</td>
+  <td>
+    <a href="<%= data.source %>" target="_blank" rel="noopener noreferrer">
+      <%= data.source %>
+    </a>
+  </td>
+</tr>
   </table>
 <a href="/players/edit/<%= id %>">編集</a><br>
 <a href="/players/delete/<%= id %>">削除</a><br>

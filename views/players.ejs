@@ -17,13 +17,14 @@
 
     <% for(let i = 0; i < data.length; i++) { %>
     <tr>
-　　　<td><a href="/players/<%= i %>"><%= data[i].name %></a></td>
+      <td><a href="/players/<%= data[i].id %>"><%= data[i].name %></a></td>
       <td><%= data[i].status %></td>
       <td><%= data[i].team %></td>
       <td><%= data[i].currentTeam %></td>
     </tr>
     <% } %>
-
   </table>
+
+  <a href="/players/create">新規登録</a>
 </body>
 </html>

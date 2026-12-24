@@ -158,25 +158,269 @@ app.get("/janken", (req, res) => {
 // 歴代所属チームのプロ・注目選手紹介システム
 
 let players = [
+  // 葉桜
   {
     id: 1,
-    name: "テスト選手",
+    name: "伴場 柑太",
     status: "プロ注目選手",
-    team: "所属チーム名",
-    currentTeam: "現在の所属チーム名",
-    pastTeam: "過去の所属チーム名",
+    team: "葉桜",
+    currentTeam: "駒澤大学",
+    pastTeam: "葉桜 → 横浜緑ボーイズ → 啓新高校",
     position: "投手",
-    height: 180,
-    weight: 80,
+    height: 183,
+    weight: 72,
     throwbat: "右投右打",
-    draftYear: 2027,
-    draftRank: "A",
-    source: ""
+    draftYear: 2028,
+    draftRank: "B-",
+    source: "https://player.draft-kaigi.jp/PlayerInfo.php?PlayerId=34972"
+  },
+
+  // 横浜隼人高校
+  {
+    id: 2,
+    name: "沼井 伶穏",
+    status: "プロ注目選手",
+    team: "横浜隼人高校",
+    currentTeam: "東海大学",
+    pastTeam: "青葉ドリームズ → 中本牧リトルシニア → 横浜隼人高校",
+    position: "投手",
+    height: 186,
+    weight: 82,
+    throwbat: "右投右打",
+    draftYear: 2028,
+    draftRank: "B+",
+    source: "https://player.draft-kaigi.jp/PlayerInfo.php?PlayerId=33621"
+  },
+  {
+  id: 3,
+  name: "宗 佑磨",
+  status: "プロ野球選手",
+  team: "横浜隼人高校",
+  currentTeam: "横浜DeNAベイスターズ（2027年～）",
+  pastTeam: "横浜隼人高校 → オリックス・バファローズ",
+  position: "内野手",
+  height: 181,
+  weight: 83,
+  throwbat: "右投左打",
+  draftYear: 2014,
+  draftRank: "2位",
+  source: "https://npb.jp/bis/players/11815130.html"
+　},
+  {
+    id: 4,
+    name: "青山 美夏人",
+    status: "プロ野球選手",
+    team: "横浜隼人高校",
+    currentTeam: "埼玉西武ライオンズ（2027年から育成契約）",
+    pastTeam: "横浜隼人高校 → 亜細亜大学",
+    position: "投手",
+    height: 184,
+    weight: 94,
+    throwbat: "右投右打",
+    draftYear: 2022,
+    draftRank: "4位",
+    source: "https://npb.jp/bis/players/51155157.html"
+  },
+  {
+    id: 5,
+    name: "佐藤 一磨",
+    status: "プロ野球選手",
+    team: "横浜隼人高校",
+    currentTeam: "中日ドラゴンズ（2027年～）",
+    pastTeam: "横浜隼人高校 → オリックス・バファローズ",
+    position: "投手",
+    height: 190,
+    weight: 97,
+    throwbat: "左投左打",
+    draftYear: 2019,
+    draftRank: "育成1位",
+    source: "https://npb.jp/bis/players/51055151.html"
+  },
+  {
+    id: 6,
+    name: "前嶋 藍",
+    status: "プロ野球選手",
+    team: "横浜隼人高校",
+    currentTeam: "中日ドラゴンズ（2027年～）",
+    pastTeam: "オセアン横浜ヤング → 横浜隼人高校 → 亜細亜大学",
+    position: "捕手",
+    height: 175,
+    weight: 86,
+    throwbat: "右投右打",
+    draftYear: 2026,
+    draftRank: "3位",
+    source: "https://www.dragons.jp/teamdata/players/player.php?num=27&posi=catcher"
+  },
+  {
+    id: 7,
+    name: "左澤 優",
+    status: "元プロ野球選手",
+    team: "横浜隼人高校",
+    currentTeam: "現役引退（現在の野球チーム所属未確認）",
+    pastTeam: "横浜隼人高校 → 横浜商科大学 → JX-ENEOS → オリックス・バファローズ",
+    position: "投手",
+    height: 171,
+    weight: 75,
+    throwbat: "左投左打",
+    draftYear: 2018,
+    draftRank: "6位",
+    source: "https://npb.jp/bis/players/61465138.html"
+  },
+  {
+    id: 8,
+    name: "小宮山 慎二",
+    status: "元プロ野球選手",
+    team: "横浜隼人高校",
+    currentTeam: "阪神タイガース（球団スタッフ）",
+    pastTeam: "横浜隼人高校 → 阪神タイガース",
+    position: "捕手",
+    height: 178,
+    weight: 85,
+    throwbat: "右投右打",
+    draftYear: 2003,
+    draftRank: "5巡目",
+    source: "https://npb.jp/bis/players/41545119.html"
+  },
+
+  // 横浜青葉
+  {
+    id: 9,
+    name: "大貫 晋一",
+    status: "プロ野球選手",
+    team: "横浜青葉",
+    currentTeam: "横浜DeNAベイスターズ（2027年から育成契約）",
+    pastTeam: "横浜青葉 → 桐陽高校 → 日本体育大学 → 新日鉄住金鹿島",
+    position: "投手",
+    height: 181,
+    weight: 76,
+    throwbat: "右投右打",
+    draftYear: 2018,
+    draftRank: "3位",
+    source: "https://npb.jp/bis/players/01305138.html"
+  },
+  {
+    id: 10,
+    name: "福田 永将",
+    status: "元プロ野球選手",
+    team: "横浜青葉",
+    currentTeam: "中日ドラゴンズ（打撃コーチ）",
+    pastTeam: "横浜青葉 → 横浜高校 → 中日ドラゴンズ",
+    position: "内野手・捕手",
+    height: 181,
+    weight: 90,
+    throwbat: "右投右打",
+    draftYear: 2006,
+    draftRank: "高校生ドラフト3巡目",
+    source: "https://npb.jp/bis/players/31635114.html"
+  },
+  {
+    id: 11,
+    name: "下水流 昂",
+    status: "元プロ野球選手",
+    team: "横浜青葉",
+    currentTeam: "広島東洋カープ（スカウト）",
+    pastTeam: "横浜青葉 → 横浜高校 → 青山学院大学 → Honda → 広島東洋カープ → 東北楽天ゴールデンイーグルス",
+    position: "外野手",
+    height: 178,
+    weight: 88,
+    throwbat: "右投右打",
+    draftYear: 2012,
+    draftRank: "4位",
+    source: "https://npb.jp/bis/players/91795137.html"
+  },
+  {
+    id: 12,
+    name: "茶谷 健太",
+    status: "プロ野球選手",
+    team: "横浜青葉",
+    currentTeam: "千葉ロッテマリーンズ",
+    pastTeam: "横浜青葉 → 帝京第三高校 → 福岡ソフトバンクホークス",
+    position: "内野手",
+    height: 186,
+    weight: 88,
+    throwbat: "右投右打",
+    draftYear: 2015,
+    draftRank: "4位",
+    source: "https://npb.jp/bis/players/71275132.html"
+  },
+  {
+    id: 13,
+    name: "田上 健一",
+    status: "元プロ野球選手",
+    team: "横浜青葉",
+    currentTeam: "横浜DeNAベイスターズ（球団スタッフ）",
+    pastTeam: "横浜青葉 → 創価高校 → 創価大学 → 阪神タイガース",
+    position: "外野手",
+    height: 181,
+    weight: 73,
+    throwbat: "右投左打",
+    draftYear: 2009,
+    draftRank: "育成2位",
+    source: "https://npb.jp/bis/players/51955131.html"
+  },
+  {
+    id: 14,
+    name: "佐々木 明都",
+    status: "プロ野球選手",
+    team: "横浜青葉",
+    currentTeam: "福島レッドホープス（独立リーグ・2027年～）",
+    pastTeam: "横浜青葉 → 学法福島高校 → 福岡ソフトバンクホークス",
+    position: "投手",
+    height: 182,
+    weight: 82,
+    throwbat: "右投右打",
+    draftYear: 2022,
+    draftRank: "育成6位",
+    source: "https://npb.jp/bis/players/11915157.html"
+  },
+
+  // 千葉工業大学
+  {
+    id: 15,
+    name: "西澤 洋介",
+    status: "元プロ野球選手",
+    team: "千葉工業大学",
+    currentTeam: "現役引退（現在の所属未確認）",
+    pastTeam: "前橋育英高校 → 千葉工業大学 → 横浜ベイスターズ",
+    position: "投手",
+    height: 188,
+    weight: 85,
+    throwbat: "右投右打",
+    draftYear: 1993,
+    draftRank: "5位",
+    source: "https://npb.jp/bis/players/31933889.html"
+  },
+  {
+    id: 16,
+    name: "栗田 雄介",
+    status: "元プロ野球選手",
+    team: "千葉工業大学",
+    currentTeam: "千葉ロッテマリーンズ（アカデミーコーチ）",
+    pastTeam: "千葉工業高校 → 千葉工業大学 → 宮城建設 → 大阪近鉄バファローズ → オリックス・バファローズ → 興農ブルズ",
+    position: "投手",
+    height: 173,
+    weight: 80,
+    throwbat: "左投左打",
+    draftYear: 2003,
+    draftRank: "7巡目",
+    source: "https://npb.jp/bis/players/71575119.html"
   }
+];
+
+
+// 所属チームの表示順
+const teamOrder = [
+  "葉桜",
+  "横浜青葉",
+  "横浜隼人高校",
+  "千葉工業大学"
 ];
 
 // 選手一覧表示
 app.get("/players", (req, res) => {
+  players.sort((a, b) => {
+    return teamOrder.indexOf(a.team) - teamOrder.indexOf(b.team);
+  });
   res.render('players', {data: players});
 });
 
@@ -210,21 +454,38 @@ app.post("/players", (req, res) => {
 
 // 選手詳細表示
 app.get("/players/:number", (req, res) => {
-  const number = req.params.number;
-  const detail = players[number];
+  const number = Number(req.params.number);
+  const detail = players.find(player => player.id === number);
+
+  if (!detail) {
+    return res.status(404).send("選手が見つかりません");
+  }
+
   res.render("players_detail", {id: number, data: detail});
 });
 
 // 選手編集画面
 app.get("/players/edit/:number", (req, res) => {
-  const number = req.params.number;
-  const detail = players[number];
+  const number = Number(req.params.number);
+  const detail = players.find(player => player.id === number);
+
+  if (!detail) {
+    return res.status(404).send("選手が見つかりません");
+  }
+
   res.render("players_edit", {id: number, data: detail});
 });
 
 // 選手更新処理
 app.post("/players/update/:number", (req, res) => {
-  const number = req.params.number;
+  const number = players.findIndex(
+    player => player.id === Number(req.params.number)
+  );
+
+  if (number === -1) {
+    return res.status(404).send("選手が見つかりません");
+  }
+
   players[number].name = req.body.name;
   players[number].status = req.body.status;
   players[number].team = req.body.team;
@@ -239,9 +500,17 @@ app.post("/players/update/:number", (req, res) => {
   players[number].source = req.body.source;
   res.redirect("/players");
 });
+
 // 選手削除処理
 app.get("/players/delete/:number", (req, res) => {
-  const number = req.params.number;
+  const number = players.findIndex(
+    player => player.id === Number(req.params.number)
+  );
+
+  if (number === -1) {
+    return res.status(404).send("選手が見つかりません");
+  }
+
   players.splice(number, 1);
   res.redirect("/players");
 });

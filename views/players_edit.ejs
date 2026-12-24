@@ -13,9 +13,10 @@
 
     区分：
     <select name="status">
-      <option value="プロ野球選手" <%= data.status === "プロ野球選手" ? "selected" : "" %>>プロ野球選手</option>
-      <option value="プロ注目選手" <%= data.status === "プロ注目選手" ? "selected" : "" %>>プロ注目選手</option>
-    </select><br>
+  <option value="プロ野球選手" <%= data.status === "プロ野球選手" ? "selected" : "" %>>プロ野球選手</option>
+  <option value="元プロ野球選手" <%= data.status === "元プロ野球選手" ? "selected" : "" %>>元プロ野球選手</option>
+  <option value="プロ注目選手" <%= data.status === "プロ注目選手" ? "selected" : "" %>>プロ注目選手</option>
+</select><br>
 
     自分と共通する所属チーム：
     <input type="text" name="team" value="<%= data.team %>"><br>
