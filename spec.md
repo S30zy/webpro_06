@@ -1,149 +1,4 @@
-
-
 # 開発者向け仕様書
-
-## 歴代所属チームのプロ・注目選手紹介システム
-
-### 概要
-
-本システムは，自分がこれまで所属してきた野球チームの先輩を紹介するシステムである．プロ野球選手になった先輩や，現在プロから注目されている先輩を対象とし，選手の基本情報や野球経歴，ドラフト情報などを紹介する．また，自分と共通する所属チームを表示することで，どのチームの先輩であるかを確認できる．
-
-本システムでは，選手情報の一覧表示，詳細表示，新規登録，編集，削除を行うことができる．
-
-### データ構造
-
-選手情報は配列を用いて管理する．各選手のデータ構造を以下に示す．
-
-変数名 | 内容 | データ型
--|-|-
-id | 管理番号 | Number
-name | 選手名 | String
-status | 選手の区分 | String
-team | 自分と共通する所属チーム | String
-currentTeam | 現在の所属チーム | String
-pastTeam | 過去の所属チーム | String
-position | ポジション | String
-height | 身長（cm） | Number
-weight | 体重（kg） | Number
-throwbat | 投打 | String
-draftYear | ドラフト指名年・予定年 | Number
-draftRank | ドラフト指名順位・評価ランク | String
-source | 選手情報の参照元URL | String
-
-各データの取り扱いを以下に示す．
-
-項目名 | 取り扱い
--|-
-id | 管理番号を自動で割り当てる
-status | プロ野球選手とプロ注目選手を区別する
-team | 自分と共通する所属チーム名を入力する
-pastTeam | 過去に所属していたチームを記録する
-draftYear | プロ野球選手の場合はドラフト指名年，プロ注目選手の場合はドラフト予定年を入力する
-draftRank | プロ野球選手の場合はドラフト指名順位，プロ注目選手の場合は情報源に掲載されている評価ランクを入力する
-source | 選手情報を参照したWebサイトのURLを記録する
-
-### 選手情報の出典
-
-本システムで使用する選手の基本情報，野球経歴，
-ドラフト情報及び評価ランクは，主に以下のWebサイトを参考にする．
-
-- [ドラフト会議ホームページ](https://player.draft-kaigi.jp/)
-
-プロ注目選手の評価ランクは，参照元のWebサイトに
-掲載されている評価を使用する．
-また，選手の詳細画面には情報の参照元を表示する．
-
-### ページ遷移図
-
-```mermaid
-stateDiagram-v2
-    [*] --> 一覧表示
-    一覧表示 --> 詳細表示: 選手名をクリック
-    詳細表示 --> 編集画面: 編集
-    編集画面 --> 更新処理: 登録
-    更新処理 --> 一覧表示
-    一覧表示 --> 追加画面: 新規登録
-    追加画面 --> 登録処理: 登録
-    登録処理 --> 一覧表示
-    詳細表示 --> 削除処理: 削除
-    削除処理 --> 一覧表示
-    詳細表示 --> 一覧表示: 一覧に戻る
-```
-
-### HTTPメソッドとリソース名一覧
-
-本システムでは，GETとPOSTを使用したREST APIもどきによって選手情報の操作を行う．
-
-HTTPメソッド | リソース名 | 機能 | 処理後の表示
--|-|-|-
-GET | /players | 一覧表示 | 選手一覧
-GET | /players/create | 新規登録画面 | 選手情報の入力画面
-POST | /players | 新規登録処理 | 選手一覧
-GET | /players/:number | 詳細表示 | 選手の詳細情報
-GET | /players/edit/:number | 編集画面 | 選手情報の編集画面
-POST | /players/update/:number | 更新処理 | 選手一覧
-GET | /players/delete/:number | 削除処理 | 選手一覧
-
-なお，numberは配列内における選手情報の位置を表す．
-
-### リソース名ごとの機能の詳細
-
-#### 一覧表示
-
-- HTTPメソッド：GET
-- リソース名：/players
-- パラメータ：なし
-- 処理内容：配列に登録されている選手情報を取得する．
-- 処理結果：選手の一覧を表示する．
-
-#### 詳細表示
-
-- HTTPメソッド：GET
-- リソース名：/players/:number
-- パラメータ：number
-- 処理内容：numberに対応する選手情報を配列から取得する．
-- 処理結果：選手の基本情報，所属チーム，ドラフト情報及び情報の参照元を表示する．
-
-#### 新規登録画面
-
-- HTTPメソッド：GET
-- リソース名：/players/create
-- パラメータ：なし
-- 処理内容：選手情報を入力するためのHTMLファイルに遷移する．
-- 処理結果：新規登録画面を表示する．
-
-#### 新規登録処理
-
-- HTTPメソッド：POST
-- リソース名：/players
-- パラメータ：name，status，team，currentTeam，pastTeam，position，height，weight，throwbat，draftYear，draftRank，source
-- 処理内容：入力された選手情報を取得し，管理番号を割り当てて配列に追加する．
-- 処理結果：選手一覧に戻る．
-
-#### 編集画面
-
-- HTTPメソッド：GET
-- リソース名：/players/edit/:number
-- パラメータ：number
-- 処理内容：numberに対応する選手情報を取得し，登録済みの情報を入力欄に設定する．
-- 処理結果：選手情報の編集画面を表示する．
-
-#### 更新処理
-
-- HTTPメソッド：POST
-- リソース名：/players/update/:number
-- パラメータ：number，name，status，team，currentTeam，pastTeam，position，height，weight，throwbat，draftYear，draftRank，source
-- 処理内容：入力された選手情報を取得し，numberに対応する選手情報を更新する．
-- 処理結果：選手一覧に戻る．
-
-#### 削除処理
-
-- HTTPメソッド：GET
-- リソース名：/players/delete/:number
-- パラメータ：number
-- 処理内容：numberに対応する選手情報を配列から削除する．
-- 処理結果：選手一覧に戻る．
-
 
 ## 1990年代スポーツカー一覧システム
 
@@ -181,7 +36,7 @@ source | 車両情報の参照元URL | String
 
 項目名 | 取り扱い
 -|-
-id | 管理番号を重複しないように自動で割り当てる
+id | 重複しない管理番号を自動で割り当て，車両の識別に使用する
 name | 車種名を入力する
 maker | メーカー名を入力し，メーカー別表示に使用する
 model | 車両型式を入力する
@@ -194,12 +49,14 @@ engine | 搭載されているエンジンの型式を入力する
 drive | FR，4WD，MRなどの駆動方式を入力する
 transmission | 5速MT，6速MTなどのトランスミッションを入力する
 description | 車両の性能や構造などの特徴を記録する
-history | 車両の開発背景や発売当時の出来事，モータースポーツでの活躍などを簡潔に記録する
-source | 車両情報を参照したWebサイトのURLを記録する．複数ある場合は改行で区切る
+history | 車両の開発背景や発売当時の出来事などを記録する
+source | 車両情報の参照元URLを記録する．複数ある場合は改行で区切る
 
-### 掲載対象車両
+車両情報は配列で管理しているため，Webページ上で新規登録，更新及び削除を行った情報は，サーバを再起動すると初期状態に戻る．
 
-本システムでは，初期データとして国内自動車メーカー6社の合計12台の車両情報を登録する．
+### 初期データ
+
+本システムでは，国内自動車メーカー6社の合計12台の車両情報を初期データとして登録する．
 
 掲載する車両は，原則として各グレードの発売当初のMT車を対象とする．
 
@@ -228,7 +85,9 @@ source | 車両情報を参照したWebサイトのURLを記録する．複数�
 
 車両の性能及び詳細なスペックについては，メーカーの公式資料やGAZOO，カーセンサーなどの車両カタログを参考にする．
 
-同一車種であっても年式やグレードによって性能が異なるため，掲載対象の車両に対応する情報を使用する．
+同一車種であっても年式やグレードによって性能が異なるため，原則として掲載対象の車両に対応する情報を使用する．
+
+なお，FC3S型アンフィニⅢの車両重量については，車両カタログの参考値を使用する．
 
 #### 共通資料
 
@@ -244,11 +103,12 @@ source | 車両情報を参照したWebサイトのURLを記録する．複数�
 スカイライン GT-R（BNR34）
 
 - [日産公式 R34 GT-Rの歴史](https://www.nissan.co.jp/HERITAGE/DETAIL/306.html)
-- [GAZOO 1999年1月発売 GT-R](https://gazoo.com/catalog/maker/NISSAN/SKYLINE/199805/1501420/)
+- [GAZOO 車両諸元](https://gazoo.com/catalog/maker/NISSAN/SKYLINE/199805/1501420/)
 
 シルビア K's（S13）
 
 - [日産公式 ヘリテージコレクション](https://www.nissan.co.jp/HERITAGE/DETAIL/275.html)
+- [GAZOO 車両諸元](https://gazoo.com/catalog/maker/NISSAN/SILVIA/198805/1502085/)
 
 180SX TYPE II（RS13）
 
@@ -260,7 +120,7 @@ source | 車両情報を参照したWebサイトのURLを記録する．複数�
 スープラ RZ（JZA80）
 
 - [トヨタ自動車75年史](https://www.toyota.co.jp/jpn/company/history/75years/vehicle_lineage/car/id60006850/index.html)
-- [GAZOO 車両諸元（6速MT）](https://gazoo.com/catalog/maker/TOYOTA/SUPRA/199305/1000910/)
+- [GAZOO 車両諸元](https://gazoo.com/catalog/maker/TOYOTA/SUPRA/199305/1000910/)
 
 MR2 G-Limited（SW20）
 
@@ -272,12 +132,12 @@ MR2 G-Limited（SW20）
 NSX（NA1）
 
 - [Honda公式 歴代モデル紹介](https://www.honda.co.jp/sportscar/sportscar/nsx/)
-- [Honda公式 1990年発売時の資料](https://global.honda/jp/news/1990/4900913.html)
+- [Honda公式 主要諸元](https://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-036.html)
 
 S2000（AP1）
 
 - [Honda公式 歴代モデル紹介](https://www.honda.co.jp/sportscar/sportscar/s2000/)
-- [Honda公式 1999年モデル主要諸元](https://www.honda.co.jp/factbook/auto/s2000/199904/050.html)
+- [Honda公式 主要諸元](https://www.honda.co.jp/factbook/auto/s2000/199904/050.html)
 
 #### マツダ
 
@@ -290,11 +150,11 @@ S2000（AP1）
 アンフィニRX-7 Type R（FD3S）
 
 - [マツダ公式 RX-7 FD型の歴史](https://www.mazda.com/ja/about/history/greatcar/rx-7/03/)
-- [GAZOO 1991年12月発売 Type R](https://gazoo.com/catalog/maker/MAZDA/EFINI_RX7/199112/2501590/)
+- [GAZOO 車両諸元](https://gazoo.com/catalog/maker/MAZDA/EFINI_RX7/199112/2501590/)
 
 #### 三菱
 
-ランサー GSR エボリューションVI（CP9A）
+ランサー GSRエボリューションVI（CP9A）
 
 - [三菱自動車公式 WRCの歴史](https://www.mitsubishi-motors.com/jp/brand/motorsports/wrc/1999/)
 - [ネクステージ 車両諸元](https://www.nextage.jp/carcatalog/mitsubishi/lancer/gf-cp9a/4003219/)
@@ -303,10 +163,20 @@ S2000（AP1）
 
 インプレッサ WRX STI Version V（GC8）
 
-- [SUBARU公式 車両カタログ](https://ucar.subaru.jp/php/catalog/grade.php?cat_id=4501145)
-- [グーネット 車両諸元](https://www.goo-net.com/catalog/SUBARU/IMPREZA/4501145/)
+- [SUBARU公式 発売時のニュースリリース](https://www.subaru.co.jp/news/archives/98_7_9/09_03.html)
+- [GAZOO 車両諸元](https://gazoo.com/catalog/maker/SUBARU/IMPREZA/199211/4501145/)
 
-また，車両の詳細画面には情報の参照元をリンクとして表示する．
+車両の詳細画面には情報の参照元URLをリンクとして表示し，クリックすることで新しいタブに参照元のWebサイトを表示する．
+
+### ページ構造
+
+画面名 | 表示内容 | 操作
+-|-|-
+メーカー一覧画面 | メーカー名，登録車両数 | メーカーの選択，新規登録
+メーカー別車両一覧画面 | 車種名，車両型式，グレード | 詳細表示，メーカー一覧に戻る
+詳細画面 | 車両の詳細情報，特徴，歴史，参照元URL | 編集，削除，車両一覧に戻る，参照元Webサイトへの移動
+新規登録画面 | 車両情報の入力欄 | 登録
+編集画面 | 登録済みの車両情報の入力欄 | 更新
 
 ### ページ遷移図
 
@@ -318,7 +188,7 @@ stateDiagram-v2
     車両一覧 --> 詳細表示: 車種名をクリック
     詳細表示 --> 車両一覧: 一覧に戻る
     詳細表示 --> 編集画面: 編集
-    編集画面 --> 更新処理: 登録
+    編集画面 --> 更新処理: 更新
     更新処理 --> メーカー一覧
     メーカー一覧 --> 追加画面: 新規登録
     追加画面 --> 登録処理: 登録
@@ -326,6 +196,8 @@ stateDiagram-v2
     詳細表示 --> 削除処理: 削除
     削除処理 --> メーカー一覧
 ```
+
+なお，詳細画面の参照元URLをクリックすると，詳細画面を残したまま新しいタブに外部Webサイトを表示する．
 
 ### HTTPメソッドとリソース名一覧
 
@@ -342,7 +214,7 @@ GET | /cars/edit/:number | 編集画面 | 車両情報の編集画面
 POST | /cars/update/:number | 更新処理 | メーカー一覧
 GET | /cars/delete/:number | 削除処理 | メーカー一覧
 
-なお，makerは選択されたメーカー名を表し，numberは元の配列内における車両情報の位置を表す．
+なお，makerは選択されたメーカー名を表し，numberは各車両に割り当てられた固有の管理番号（id）を表す．配列の並び順が変更された場合でも，同一の車両を識別できるようにする．
 
 ### リソース名ごとの機能の詳細
 
@@ -358,17 +230,17 @@ GET | /cars/delete/:number | 削除処理 | メーカー一覧
 
 - HTTPメソッド：GET
 - リソース名：/cars/maker/:maker
-- パラメータ：maker
-- 処理内容：選択されたメーカーと一致する車両情報を配列から取得する．詳細表示に使用するため，元の配列内の番号も保持する．
-- 処理結果：該当するメーカーの車種名，車両型式及びグレードを一覧表示する．
+- パラメータ：maker（メーカー名）
+- 処理内容：選択されたメーカーと一致する車両情報を配列から取得する．各車両の管理番号を詳細表示に使用する．
+- 処理結果：該当するメーカーの車両一覧を表示する．
 
 #### 詳細表示
 
 - HTTPメソッド：GET
 - リソース名：/cars/:number
-- パラメータ：number
-- 処理内容：numberに対応する車両情報を元の配列から取得する．
-- 処理結果：車両の基本情報，性能，特徴，歴史及び情報の参照元を表示する．また，該当するメーカーの車両一覧に戻るためのリンクを表示する．
+- パラメータ：number（車両の管理番号）
+- 処理内容：管理番号に対応する車両情報を配列から検索する．該当する車両が存在しない場合は404エラーを返す．
+- 処理結果：車両の基本情報，性能，特徴，歴史及び情報の参照元を表示する．
 
 #### 新規登録画面
 
@@ -383,15 +255,15 @@ GET | /cars/delete/:number | 削除処理 | メーカー一覧
 - HTTPメソッド：POST
 - リソース名：/cars
 - パラメータ：name，maker，model，grade，year，displacement，power，weight，engine，drive，transmission，description，history，source
-- 処理内容：入力された車両情報を取得し，管理番号を割り当てて配列に追加する．
+- 処理内容：入力された車両情報を取得し，新しい管理番号を割り当てて配列に追加する．発売年，排気量，最高出力及び車両重量は数値型に変換する．
 - 処理結果：メーカー一覧に戻る．
 
 #### 編集画面
 
 - HTTPメソッド：GET
 - リソース名：/cars/edit/:number
-- パラメータ：number
-- 処理内容：numberに対応する車両情報を取得し，登録済みの情報を入力欄に設定する．
+- パラメータ：number（車両の管理番号）
+- 処理内容：管理番号に対応する車両情報を配列から検索し，登録済みの情報を入力欄に設定する．該当する車両が存在しない場合は404エラーを返す．
 - 処理結果：車両情報の編集画面を表示する．
 
 #### 更新処理
@@ -399,149 +271,13 @@ GET | /cars/delete/:number | 削除処理 | メーカー一覧
 - HTTPメソッド：POST
 - リソース名：/cars/update/:number
 - パラメータ：number，name，maker，model，grade，year，displacement，power，weight，engine，drive，transmission，description，history，source
-- 処理内容：入力された車両情報を取得し，numberに対応する車両情報を更新する．なお，管理番号は変更しない．
+- 処理内容：管理番号に対応する車両情報を配列から検索し，入力された情報に更新する．管理番号は変更しない．該当する車両が存在しない場合は404エラーを返す．
 - 処理結果：メーカー一覧に戻る．
 
 #### 削除処理
 
 - HTTPメソッド：GET
 - リソース名：/cars/delete/:number
-- パラメータ：number
-- 処理内容：numberに対応する車両情報を配列から削除する．
+- パラメータ：number（車両の管理番号）
+- 処理内容：管理番号に対応する車両情報を配列から検索し，削除する．該当する車両が存在しない場合は404エラーを返す．
 - 処理結果：メーカー一覧に戻る．
-
-## 千葉工業大学硬式野球部1年生紹介システム
-
-### 概要
-
-本システムは，自分が所属する千葉工業大学硬式野球部の1年生を紹介するシステムである．選手の基本情報，ポジション，出身高校，学科及び大学野球での目標などを紹介する．
-
-選手情報はGoogleフォームを用いて収集し，情報の利用及び公開に同意した選手の回答を使用する．
-
-本システムでは，選手情報の一覧表示，詳細表示，新規登録，編集，削除を行うことができる．
-
-### データ構造
-
-選手情報は配列を用いて管理する．各選手のデータ構造を以下に示す．
-
-変数名 | 内容 | データ型
--|-|-
-id | 管理番号 | Number
-name | 名前 | String
-uniform | 背番号 | String
-position | ポジション | String
-throwbat | 投打 | String
-height | 身長（cm） | Number
-weight | 体重（kg） | Number
-highschool | 出身高校 | String
-department | 学科 | String
-goal | 大学野球での目標 | String
-
-各データの取り扱いを以下に示す．
-
-項目名 | 取り扱い
--|-
-id | 管理番号を自動で割り当てる
-uniform | 背番号を文字列として記録する
-position | 投手，捕手，内野手，外野手から選択する．複数選択した場合は区切り文字で連結し，1つの文字列として記録する
-throwbat | 右投右打，右投左打，左投右打，左投左打，右投両打，左投両打から選択する
-height | 身長をcm単位の数値として記録する
-weight | 体重をkg単位の数値として記録する
-goal | 任意項目とし，未回答の場合は空欄とする
-
-### 選手情報の出典
-
-本システムで使用する選手情報は，Googleフォーム「千葉工業大学硬式野球部1年生プロフィールアンケート」による質問への回答から取得する．
-
-回答は任意とし，選手情報が授業課題に使用され，インターネット上で公開される可能性があることを説明した上で，回答を送信した選手の情報のみを使用する．
-
-### ページ遷移図
-
-```mermaid
-stateDiagram-v2
-    [*] --> 一覧表示
-    一覧表示 --> 詳細表示: 選手名をクリック
-    詳細表示 --> 編集画面: 編集
-    編集画面 --> 更新処理: 更新
-    更新処理 --> 一覧表示
-    一覧表示 --> 追加画面: 新規登録
-    追加画面 --> 登録処理: 登録
-    登録処理 --> 一覧表示
-    詳細表示 --> 削除処理: 削除
-    削除処理 --> 一覧表示
-    詳細表示 --> 一覧表示: 一覧に戻る
-```
-
-### HTTPメソッドとリソース名一覧
-
-本システムでは，GETとPOSTを使用したREST APIもどきによって選手情報の操作を行う．
-
-HTTPメソッド | リソース名 | 機能 | 処理後の表示
--|-|-|-
-GET | /members | 一覧表示 | 選手一覧
-GET | /members/create | 新規登録画面 | 選手情報の入力画面
-POST | /members | 新規登録処理 | 選手一覧
-GET | /members/:number | 詳細表示 | 選手の詳細情報
-GET | /members/edit/:number | 編集画面 | 選手情報の編集画面
-POST | /members/update/:number | 更新処理 | 選手一覧
-GET | /members/delete/:number | 削除処理 | 選手一覧
-
-なお，numberは配列内における選手情報の位置を表す．
-
-### リソース名ごとの機能の詳細
-
-#### 一覧表示
-
-- HTTPメソッド：GET
-- リソース名：/members
-- パラメータ：なし
-- 処理内容：配列に登録されている選手情報を取得する．
-- 処理結果：選手の一覧を表示する．
-
-#### 詳細表示
-
-- HTTPメソッド：GET
-- リソース名：/members/:number
-- パラメータ：number
-- 処理内容：numberに対応する選手情報を配列から取得する．
-- 処理結果：選手の詳細情報を表示する．
-
-#### 新規登録画面
-
-- HTTPメソッド：GET
-- リソース名：/members/create
-- パラメータ：なし
-- 処理内容：選手情報を入力するためのHTMLファイルに遷移する．
-- 処理結果：新規登録画面を表示する．
-
-#### 新規登録処理
-
-- HTTPメソッド：POST
-- リソース名：/members
-- パラメータ：name，uniform，position，throwbat，height，weight，highschool，department，goal
-- 処理内容：入力された選手情報を取得し，管理番号を割り当てて配列に追加する．
-- 処理結果：選手一覧に戻る．
-
-#### 編集画面
-
-- HTTPメソッド：GET
-- リソース名：/members/edit/:number
-- パラメータ：number
-- 処理内容：numberに対応する選手情報を取得し，登録済みの情報を入力欄に設定する．
-- 処理結果：選手情報の編集画面を表示する．
-
-#### 更新処理
-
-- HTTPメソッド：POST
-- リソース名：/members/update/:number
-- パラメータ：number，name，uniform，position，throwbat，height，weight，highschool，department，goal
-- 処理内容：入力された選手情報を取得し，numberに対応する選手情報を更新する．管理番号は変更しない．
-- 処理結果：選手一覧に戻る．
-
-#### 削除処理
-
-- HTTPメソッド：GET
-- リソース名：/members/delete/:number
-- パラメータ：number
-- 処理内容：numberに対応する選手情報を配列から削除する．
-- 処理結果：選手一覧に戻る．

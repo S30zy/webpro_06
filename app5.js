@@ -515,6 +515,344 @@ app.get("/players/delete/:number", (req, res) => {
   res.redirect("/players");
 });
 
+// 1990年代スポーツカー一覧システム
 
-// サーバ起動
+let cars = [
+  // 日産
+  {
+    id: 1,
+    name: "スカイライン",
+    maker: "日産",
+    model: "BNR32",
+    grade: "GT-R",
+    year: 1989,
+    displacement: 2568,
+    power: 280,
+    weight: 1430,
+    engine: "RB26DETT",
+    drive: "4WD",
+    transmission: "5速MT",
+    description: "直列6気筒ツインターボエンジンと電子制御4WDシステムのATTESA E-TSを搭載する。",
+    history: "1989年に16年ぶりにGT-Rが復活した。全日本ツーリングカー選手権では29戦29勝を記録した。",
+    source: "https://www.nissan.co.jp/HERITAGE/DETAIL/210.html\nhttps://gazoo.com/catalog/maker/NISSAN/SKYLINE/198905/1501472/"
+  },
+  {
+    id: 2,
+    name: "スカイライン",
+    maker: "日産",
+    model: "BNR34",
+    grade: "GT-R",
+    year: 1999,
+    displacement: 2568,
+    power: 280,
+    weight: 1540,
+    engine: "RB26DETT",
+    drive: "4WD",
+    transmission: "6速MT",
+    description: "RB26DETTエンジンを搭載し、6速MTと電子制御4WDを採用した高性能スポーツカー。",
+    history: "1999年に登場したスカイラインGT-R。スカイラインの名称を持つ最後のGT-Rとなった。",
+    source: "https://www.nissan.co.jp/HERITAGE/DETAIL/306.html\nhttps://gazoo.com/catalog/maker/NISSAN/SKYLINE/199805/1501420/"
+  },
+  {
+    id: 3,
+    name: "シルビア",
+    maker: "日産",
+    model: "S13",
+    grade: "K's",
+    year: 1988,
+    displacement: 1809,
+    power: 175,
+    weight: 1120,
+    engine: "CA18DET",
+    drive: "FR",
+    transmission: "5速MT",
+    description: "軽量なFRクーペで、K'sには1.8Lターボエンジンが搭載されている。",
+    history: "1988年に5代目シルビアとして登場した。美しいデザインが評価され、日本カー・オブ・ザ・イヤーを受賞した。",
+    source: "https://www.nissan.co.jp/HERITAGE/DETAIL/275.html\nhttps://gazoo.com/catalog/maker/NISSAN/SILVIA/198805/1502085/"
+  },
+  {
+    id: 4,
+    name: "180SX",
+    maker: "日産",
+    model: "RS13",
+    grade: "TYPE II",
+    year: 1989,
+    displacement: 1809,
+    power: 175,
+    weight: 1170,
+    engine: "CA18DET",
+    drive: "FR",
+    transmission: "5速MT",
+    description: "リトラクタブルヘッドライトとハッチバック形状が特徴のFRスポーツカー。",
+    history: "1989年に日本で発売された。S13型シルビアと車体の基本構造を共有している。",
+    source: "https://www.nissan.co.jp/HERITAGE/DETAIL/323.html\nhttps://gazoo.com/catalog/maker/NISSAN/180SX/198903/1500400/"
+  },
+
+  // トヨタ
+  {
+    id: 5,
+    name: "スープラ",
+    maker: "トヨタ",
+    model: "JZA80",
+    grade: "RZ",
+    year: 1993,
+    displacement: 2997,
+    power: 280,
+    weight: 1490,
+    engine: "2JZ-GTE",
+    drive: "FR",
+    transmission: "6速MT",
+    description: "3.0L直列6気筒ツインターボエンジンとゲトラグ製6速MTを搭載する。",
+    history: "1993年に登場した国内2代目のスープラ。高い動力性能を備え、モータースポーツでも活躍した。",
+    source: "https://www.toyota.co.jp/jpn/company/history/75years/vehicle_lineage/car/id60006850/index.html\nhttps://gazoo.com/catalog/maker/TOYOTA/SUPRA/199305/1000910/"
+  },
+  {
+    id: 6,
+    name: "MR2",
+    maker: "トヨタ",
+    model: "SW20",
+    grade: "G-Limited",
+    year: 1989,
+    displacement: 1998,
+    power: 165,
+    weight: 1180,
+    engine: "3S-GE",
+    drive: "MR",
+    transmission: "5速MT",
+    description: "エンジンを車体中央付近に配置した2人乗りのスポーツカー。自然吸気エンジンを搭載する。",
+    history: "1989年に2代目MR2として登場した。初代から引き継いだミッドシップ構造によって運動性能を追求した。",
+    source: "https://www.toyota.co.jp/jpn/company/history/75years/vehicle_lineage/car/id60000728/index.html\nhttps://gazoo.com/catalog/maker/TOYOTA/MR2/198910/1002255/"
+  },
+
+  // ホンダ
+  {
+    id: 7,
+    name: "NSX",
+    maker: "ホンダ",
+    model: "NA1",
+    grade: "標準モデル",
+    year: 1990,
+    displacement: 2977,
+    power: 280,
+    weight: 1350,
+    engine: "C30A",
+    drive: "MR",
+    transmission: "5速MT",
+    description: "V型6気筒VTECエンジンとオールアルミ製モノコックボディを採用する。",
+    history: "1990年に登場したホンダのスーパースポーツカー。高い走行性能と日常での扱いやすさの両立を目指して開発された。",
+    source: "https://www.honda.co.jp/sportscar/sportscar/nsx/\nhttps://www.honda.co.jp/factbook/auto/NSX/19900913/ns90-036.html"
+  },
+  {
+    id: 8,
+    name: "S2000",
+    maker: "ホンダ",
+    model: "AP1",
+    grade: "標準モデル",
+    year: 1999,
+    displacement: 1997,
+    power: 250,
+    weight: 1240,
+    engine: "F20C",
+    drive: "FR",
+    transmission: "6速MT",
+    description: "高回転型の自然吸気VTECエンジンを搭載した2人乗りのオープンスポーツカー。",
+    history: "ホンダの創立50周年を記念して開発され、1999年に発売された。",
+    source: "https://www.honda.co.jp/sportscar/sportscar/s2000/\nhttps://www.honda.co.jp/factbook/auto/s2000/199904/050.html"
+  },
+
+  // マツダ
+  {
+    id: 9,
+    name: "サバンナRX-7",
+    maker: "マツダ",
+    model: "FC3S",
+    grade: "アンフィニ（∞）Ⅲ",
+    year: 1989,
+    displacement: 1308,
+    power: 215,
+    weight: 1230,
+    engine: "13B",
+    drive: "FR",
+    transmission: "5速MT",
+    description: "ロータリーターボエンジンを搭載した2人乗りの限定モデル。車両重量はカタログ上の参考値。",
+    history: "2代目RX-7は1985年に登場した。1989年にはエンジン性能や足回りを強化したアンフィニⅢが600台限定で発売された。",
+    source: "https://www.mazda.com/ja/about/history/greatcar/rx-7/02/\nhttps://web.motormagazine.co.jp/_ct/17287229\nhttps://www.carsensor.net/catalog/mazda/savanna_rx-7/F001/M002G009/"
+  },
+  {
+    id: 10,
+    name: "アンフィニRX-7",
+    maker: "マツダ",
+    model: "FD3S",
+    grade: "Type R",
+    year: 1991,
+    displacement: 1308,
+    power: 255,
+    weight: 1260,
+    engine: "13B-REW",
+    drive: "FR",
+    transmission: "5速MT",
+    description: "シーケンシャルツインターボ付きロータリーエンジンと軽量な車体を特徴とする。",
+    history: "1991年に3代目RX-7として登場した。軽量化と運動性能を重視したスポーツカーとして開発された。",
+    source: "https://www.mazda.com/ja/about/history/greatcar/rx-7/03/\nhttps://gazoo.com/catalog/maker/MAZDA/EFINI_RX7/199112/2501590/"
+  },
+
+  // 三菱
+  {
+    id: 11,
+    name: "ランサーエボリューション",
+    maker: "三菱",
+    model: "CP9A",
+    grade: "GSRエボリューションVI",
+    year: 1999,
+    displacement: 1997,
+    power: 280,
+    weight: 1360,
+    engine: "4G63",
+    drive: "4WD",
+    transmission: "5速MT",
+    description: "2.0Lターボエンジンと4WDを備えた高性能スポーツセダン。大型のリアウイングが特徴。",
+    history: "1999年に発売された。世界ラリー選手権での競技活動を背景に開発され、空力性能などが改良された。",
+    source: "https://www.mitsubishi-motors.com/jp/brand/motorsports/wrc/1999/\nhttps://www.nextage.jp/carcatalog/mitsubishi/lancer/gf-cp9a/4003219/"
+  },
+
+  // スバル
+  {
+    id: 12,
+    name: "インプレッサ",
+    maker: "スバル",
+    model: "GC8",
+    grade: "WRX STI Version V",
+    year: 1998,
+    displacement: 1994,
+    power: 280,
+    weight: 1270,
+    engine: "EJ20",
+    drive: "4WD",
+    transmission: "5速MT",
+    description: "水平対向4気筒ターボエンジンと4WDを搭載した4ドアの高性能モデル。",
+    history: "1998年にVersion Vが発売された。スバルが1995年から1997年までWRCで3年連続メーカータイトルを獲得した経験が開発に生かされている。",
+    source: "https://www.subaru.co.jp/news/archives/98_7_9/09_03.html\nhttps://gazoo.com/catalog/maker/SUBARU/IMPREZA/199211/4501145/"
+  }
+];
+// メーカー一覧表示
+app.get("/cars", (req, res) => {
+  let makers = [];
+
+  for(let i = 0; i < cars.length; i++) {
+    const maker = makers.find(m => m.name === cars[i].maker);
+
+    if(maker) {
+      maker.count += 1;
+    } else {
+      makers.push({
+        name: cars[i].maker,
+        count: 1
+      });
+    }
+  }
+
+  res.render("cars", {data: makers});
+});
+// メーカー別車両一覧表示
+app.get("/cars/maker/:maker", (req, res) => {
+  const maker = req.params.maker;
+
+  const list = cars.filter(car => car.maker === maker);
+
+  res.render("cars_list", {maker: maker, data: list});
+});
+let nextCarId = cars.length + 1;
+
+// 車両新規登録画面
+app.get("/cars/create", (req, res) => {
+  res.redirect("/public/cars_new.html");
+});
+
+// 車両新規登録処理
+app.post("/cars", (req, res) => {
+  cars.push({
+    id: nextCarId,
+    name: req.body.name,
+    maker: req.body.maker,
+    model: req.body.model,
+    grade: req.body.grade,
+    year: Number(req.body.year),
+    displacement: Number(req.body.displacement),
+    power: Number(req.body.power),
+    weight: Number(req.body.weight),
+    engine: req.body.engine,
+    drive: req.body.drive,
+    transmission: req.body.transmission,
+    description: req.body.description,
+    history: req.body.history,
+    source: req.body.source
+  });
+
+  nextCarId += 1;
+  res.redirect("/cars");
+});
+// 車両詳細表示
+app.get("/cars/:number", (req, res) => {
+  const number = Number(req.params.number);
+  const detail = cars.find(car => car.id === number);
+
+  if (!detail) {
+    return res.status(404).send("車両が見つかりません");
+  }
+
+  res.render("cars_detail", {id: number, data: detail});
+});
+// 車両編集画面
+app.get("/cars/edit/:number", (req, res) => {
+  const number = Number(req.params.number);
+  const detail = cars.find(car => car.id === number);
+
+  if (!detail) {
+    return res.status(404).send("車両が見つかりません");
+  }
+
+  res.render("cars_edit", {id: number, data: detail});
+});
+
+// 車両更新処理
+app.post("/cars/update/:number", (req, res) => {
+  const number = cars.findIndex(
+    car => car.id === Number(req.params.number)
+  );
+
+  if (number === -1) {
+    return res.status(404).send("車両が見つかりません");
+  }
+
+  cars[number].name = req.body.name;
+  cars[number].maker = req.body.maker;
+  cars[number].model = req.body.model;
+  cars[number].grade = req.body.grade;
+  cars[number].year = Number(req.body.year);
+  cars[number].displacement = Number(req.body.displacement);
+  cars[number].power = Number(req.body.power);
+  cars[number].weight = Number(req.body.weight);
+  cars[number].engine = req.body.engine;
+  cars[number].drive = req.body.drive;
+  cars[number].transmission = req.body.transmission;
+  cars[number].description = req.body.description;
+  cars[number].history = req.body.history;
+  cars[number].source = req.body.source;
+
+  res.redirect("/cars");
+});
+// 車両削除処理
+app.get("/cars/delete/:number", (req, res) => {
+  const number = cars.findIndex(
+    car => car.id === Number(req.params.number)
+  );
+
+  if (number === -1) {
+    return res.status(404).send("車両が見つかりません");
+  }
+
+  cars.splice(number, 1);
+  res.redirect("/cars");
+});
+//　サーバー起動
 app.listen(8080, () => console.log("Example app listening on port 8080!"));

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>1990年代スポーツカー一覧システム</title>
+</head>
+<body>
+  <h1>1990年代スポーツカー一覧システム</h1>
+
+  <h2>メーカー一覧</h2>
+
+  <table border="1">
+    <tr>
+      <th>メーカー名</th>
+      <th>登録車両数</th>
+    </tr>
+
+    <% for(let i = 0; i < data.length; i++) { %>
+    <tr>
+      <td><a href="/cars/maker/<%= data[i].name %>"><%= data[i].name %></a></td>
+      <td><%= data[i].count %>台</td>
+    </tr>
+    <% } %>
+  </table>
+  <a href="/cars/create">新規登録</a>
+</body>
+</html>

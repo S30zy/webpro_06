@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>車両情報の編集</title>
+</head>
+<body>
+  <h1><%= data.name %>の情報を編集</h1>
+
+  <form action="/cars/update/<%= id %>" method="POST">
+
+    メーカー：
+    <select name="maker">
+      <option value="日産" <%= data.maker === "日産" ? "selected" : "" %>>日産</option>
+      <option value="トヨタ" <%= data.maker === "トヨタ" ? "selected" : "" %>>トヨタ</option>
+      <option value="ホンダ" <%= data.maker === "ホンダ" ? "selected" : "" %>>ホンダ</option>
+      <option value="マツダ" <%= data.maker === "マツダ" ? "selected" : "" %>>マツダ</option>
+      <option value="三菱" <%= data.maker === "三菱" ? "selected" : "" %>>三菱</option>
+      <option value="スバル" <%= data.maker === "スバル" ? "selected" : "" %>>スバル</option>
+    </select><br>
+
+    車種名：
+    <input type="text" name="name" value="<%= data.name %>" required><br>
+
+    車両型式：
+    <input type="text" name="model" value="<%= data.model %>"><br>
+
+    グレード：
+    <input type="text" name="grade" value="<%= data.grade %>"><br>
+
+    発売年：
+    <input type="number" name="year" value="<%= data.year %>" required><br>
+
+    排気量（cc）：
+    <input type="number" name="displacement" value="<%= data.displacement %>"><br>
+
+    最高出力（PS）：
+    <input type="number" name="power" value="<%= data.power %>"><br>
+
+    車両重量（kg）：
+    <input type="number" name="weight" value="<%= data.weight %>"><br>
+
+    エンジン型式：
+    <input type="text" name="engine" value="<%= data.engine %>"><br>
+
+    駆動方式：
+    <select name="drive">
+      <option value="" <%= !data.drive ? "selected" : "" %>>未登録</option>
+      <option value="FR" <%= data.drive === "FR" ? "selected" : "" %>>FR</option>
+      <option value="4WD" <%= data.drive === "4WD" ? "selected" : "" %>>4WD</option>
+      <option value="MR" <%= data.drive === "MR" ? "selected" : "" %>>MR</option>
+      <option value="FF" <%= data.drive === "FF" ? "selected" : "" %>>FF</option>
+      <option value="RR" <%= data.drive === "RR" ? "selected" : "" %>>RR</option>
+    </select><br>
+
+    トランスミッション：
+    <input type="text" name="transmission" value="<%= data.transmission %>"><br>
+
+    車両の特徴：<br>
+    <textarea name="description" rows="4" cols="50"><%= data.description %></textarea><br>
+
+    車両の歴史：<br>
+    <textarea name="history" rows="4" cols="50"><%= data.history %></textarea><br>
+
+    情報の参照元URL（複数の場合は改行）：<br>
+    <textarea name="source" rows="4" cols="50"><%= data.source %></textarea><br>
+
+    <input type="submit" value="更新">
+
+  </form>
+
+  <a href="/cars/<%= id %>">詳細画面に戻る</a><br>
+  <a href="/cars">メーカー一覧に戻る</a>
+</body>
+</html>
