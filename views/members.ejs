@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>千葉工業大学硬式野球部1年生紹介</title>
+</head>
+<body>
+  <h1>千葉工業大学硬式野球部1年生紹介</h1>
+
+  <p>本ページでは、アンケートに回答した部員を紹介します。</p>
+
+  <table border="1">
+    <tr>
+      <th>名前</th>
+      <th>背番号</th>
+      <th>ポジション</th>
+      <th>出身高校</th>
+    </tr>
+
+    <% for(let i = 0; i < data.length; i++) { %>
+    <tr>
+     <td><a href="/members/<%= data[i].id %>"><%= data[i].name %></a></td>
+      <td><%= data[i].uniform %></td>
+      <td><%= data[i].position %></td>
+      <td><%= data[i].highschool %></td>
+    </tr>
+    <% } %>
+
+  </table>
+  <a href="/members/create">新規登録</a>
+</body>
+</html>

@@ -854,5 +854,220 @@ app.get("/cars/delete/:number", (req, res) => {
   cars.splice(number, 1);
   res.redirect("/cars");
 });
-//　サーバー起動
+// 千葉工業大学硬式野球部1年生紹介システム
+
+// 千葉工業大学硬式野球部1年生紹介システム
+
+let members = [
+  {
+    id: 1,
+    name: "髙松唯人",
+    uniform: "17",
+    position: "投手",
+    throwbat: "右投右打",
+    height: 175,
+    weight: 80,
+    highschool: "横浜隼人高等学校",
+    department: "情報工学科",
+    goal: "150km出す"
+  },
+  {
+    id: 2,
+    name: "坂田純",
+    uniform: "21",
+    position: "投手",
+    throwbat: "左投左打",
+    height: 173,
+    weight: 95,
+    highschool: "船橋芝山高校",
+    department: "経営デザイン科学科",
+    goal: "一部昇格"
+  },
+  {
+    id: 3,
+    name: "山本正人",
+    uniform: "9",
+    position: "外野手",
+    throwbat: "右投右打",
+    height: 182,
+    weight: 88,
+    highschool: "二松学舎大付属",
+    department: "経営デザイン学科",
+    goal: "6期連続ベストナイン"
+  },
+  {
+    id: 4,
+    name: "橋口輝也",
+    uniform: "53",
+    position: "内野手",
+    throwbat: "右投右打",
+    height: 167.9,
+    weight: 69,
+    highschool: "千葉商業高校",
+    department: "経営デザイン科学科",
+    goal: "ホームラン打ちたいです"
+  },
+  {
+    id: 5,
+    name: "原田豪",
+    uniform: "22",
+    position: "内野手",
+    throwbat: "右投右打",
+    height: 174,
+    weight: 73,
+    highschool: "青藍泰斗",
+    department: "経営デザイン",
+    goal: "キャプテン"
+  },
+  {
+    id: 6,
+    name: "三井津 希偉",
+    uniform: "5",
+    position: "捕手",
+    throwbat: "右投右打",
+    height: 173,
+    weight: 75,
+    highschool: "横浜隼人高等学校",
+    department: "経営デザイン科学科",
+    goal: "ベストナインとその他の賞を獲る"
+  },
+  {
+    id: 7,
+    name: "大久保恒星",
+    uniform: "14",
+    position: "投手",
+    throwbat: "右投右打",
+    height: 170,
+    weight: 70,
+    highschool: "八戸学院光星高校",
+    department: "電気電子工学科",
+    goal: "140キロ投げる"
+  },
+  {
+    id: 8,
+    name: "吉田英十",
+    uniform: "19",
+    position: "外野手",
+    throwbat: "右投右打",
+    height: 175,
+    weight: 85,
+    highschool: "武南高校",
+    department: "都市環境工学科",
+    goal: "確信歩きすること"
+  },
+  {
+    id: 9,
+    name: "小林佳翔",
+    uniform: "12",
+    position: "投手",
+    throwbat: "右投右打",
+    height: 186,
+    weight: 82,
+    highschool: "西武台千葉",
+    department: "経営デザイン科",
+    goal: ""
+  }
+];
+
+let nextMemberId = members.length + 1;
+
+// 部員一覧表示（背番号順）
+app.get("/members", (req, res) => {
+  members.sort((a, b) => {
+    return Number(a.uniform) - Number(b.uniform);
+  });
+
+  res.render("members", {data: members});
+});
+
+// 部員新規登録画面
+app.get("/members/create", (req, res) => {
+  res.redirect("/public/members_new.html");
+});
+
+// 部員新規登録処理
+app.post("/members", (req, res) => {
+  members.push({
+    id: nextMemberId,
+    name: req.body.name,
+    uniform: req.body.uniform,
+    position: Array.isArray(req.body.position)
+      ? req.body.position.join("・")
+      : req.body.position || "",
+    throwbat: req.body.throwbat,
+    height: Number(req.body.height),
+    weight: Number(req.body.weight),
+    highschool: req.body.highschool,
+    department: req.body.department,
+    goal: req.body.goal
+  });
+
+  nextMemberId += 1;
+  res.redirect("/members");
+});
+
+// 部員詳細表示
+app.get("/members/:number", (req, res) => {
+  const number = Number(req.params.number);
+  const detail = members.find(member => member.id === number);
+
+  if (!detail) {
+    return res.status(404).send("部員が見つかりません");
+  }
+
+  res.render("members_detail", {id: number, data: detail});
+});
+
+// 部員編集画面
+app.get("/members/edit/:number", (req, res) => {
+  const number = Number(req.params.number);
+  const detail = members.find(member => member.id === number);
+
+  if (!detail) {
+    return res.status(404).send("部員が見つかりません");
+  }
+
+  res.render("members_edit", {id: number, data: detail});
+});
+
+// 部員更新処理
+app.post("/members/update/:number", (req, res) => {
+  const number = members.findIndex(
+    member => member.id === Number(req.params.number)
+  );
+
+  if (number === -1) {
+    return res.status(404).send("部員が見つかりません");
+  }
+
+  members[number].name = req.body.name;
+  members[number].uniform = req.body.uniform;
+  members[number].position = Array.isArray(req.body.position)
+    ? req.body.position.join("・")
+    : req.body.position || "";
+  members[number].throwbat = req.body.throwbat;
+  members[number].height = Number(req.body.height);
+  members[number].weight = Number(req.body.weight);
+  members[number].highschool = req.body.highschool;
+  members[number].department = req.body.department;
+  members[number].goal = req.body.goal;
+
+  res.redirect("/members");
+});
+
+// 部員削除処理
+app.get("/members/delete/:number", (req, res) => {
+  const number = members.findIndex(
+    member => member.id === Number(req.params.number)
+  );
+
+  if (number === -1) {
+    return res.status(404).send("部員が見つかりません");
+  }
+
+  members.splice(number, 1);
+  res.redirect("/members");
+});
+
+// サーバー起動
 app.listen(8080, () => console.log("Example app listening on port 8080!"));
