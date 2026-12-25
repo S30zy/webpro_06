@@ -10,7 +10,8 @@
   <form action="/cars/update/<%= id %>" method="POST">
 
     メーカー：
-    <select name="maker">
+    <select name="maker" required>
+      <option value="" disabled <%= !["日産", "トヨタ", "ホンダ", "マツダ", "三菱", "スバル"].includes(data.maker) ? "selected" : "" %>>メーカーを選択</option>
       <option value="日産" <%= data.maker === "日産" ? "selected" : "" %>>日産</option>
       <option value="トヨタ" <%= data.maker === "トヨタ" ? "selected" : "" %>>トヨタ</option>
       <option value="ホンダ" <%= data.maker === "ホンダ" ? "selected" : "" %>>ホンダ</option>
@@ -29,23 +30,23 @@
     <input type="text" name="grade" value="<%= data.grade %>"><br>
 
     発売年：
-    <input type="number" name="year" value="<%= data.year %>" required><br>
+    <input type="number" name="year" min="1980" max="1999" value="<%= data.year %>" required><br>
 
     排気量（cc）：
-    <input type="number" name="displacement" value="<%= data.displacement %>"><br>
+    <input type="number" name="displacement" min="1" value="<%= data.displacement %>" required><br>
 
     最高出力（PS）：
-    <input type="number" name="power" value="<%= data.power %>"><br>
+    <input type="number" name="power" min="1" value="<%= data.power %>" required><br>
 
     車両重量（kg）：
-    <input type="number" name="weight" value="<%= data.weight %>"><br>
+    <input type="number" name="weight" min="1" value="<%= data.weight %>" required><br>
 
     エンジン型式：
     <input type="text" name="engine" value="<%= data.engine %>"><br>
 
     駆動方式：
-    <select name="drive">
-      <option value="" <%= !data.drive ? "selected" : "" %>>未登録</option>
+    <select name="drive" required>
+      <option value="" disabled <%= !["FR", "4WD", "MR", "FF", "RR"].includes(data.drive) ? "selected" : "" %>>駆動方式を選択</option>
       <option value="FR" <%= data.drive === "FR" ? "selected" : "" %>>FR</option>
       <option value="4WD" <%= data.drive === "4WD" ? "selected" : "" %>>4WD</option>
       <option value="MR" <%= data.drive === "MR" ? "selected" : "" %>>MR</option>

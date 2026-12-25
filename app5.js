@@ -1,3 +1,5 @@
+"use strict";
+
 const express = require("express");
 const app = express();
 
@@ -431,8 +433,53 @@ app.get("/players/create", (req, res) => {
   res.redirect("/public/players_new.html");
 });
 
+// 選手情報の入力チェック（新規登録・更新で共通）
+function validPlayerInput(body) {
+  if (typeof body.name !== "string" || body.name.trim() === "") {
+    return false;
+  }
+
+  if (!["プロ野球選手", "元プロ野球選手", "プロ注目選手"].includes(body.status)) {
+    return false;
+  }
+
+  if (!["投手", "捕手", "内野手", "外野手"].includes(body.position)) {
+    return false;
+  }
+
+  if (typeof body.height !== "string" || typeof body.weight !== "string") {
+    return false;
+  }
+
+  const height = Number(body.height);
+  const weight = Number(body.weight);
+
+  if (!Number.isFinite(height) || height <= 0 ||
+      !Number.isFinite(weight) || weight <= 0) {
+    return false;
+  }
+
+  // ドラフト年は空欄でもよい．入力する場合は正の整数とする．
+  if (typeof body.draftYear !== "string") {
+    return false;
+  }
+
+  if (body.draftYear.trim() !== "") {
+    const year = Number(body.draftYear);
+    if (!Number.isInteger(year) || year <= 0) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 // 選手新規登録処理
 app.post("/players", (req, res) => {
+  if (!validPlayerInput(req.body)) {
+    return res.status(400).send("入力内容を確認してください。区分・ポジションを選択し、身長・体重は正の数、ドラフト年は空欄または正の整数で入力してください。");
+  }
+
   players.push({
     id: nextPlayerId,
     name: req.body.name,
@@ -444,7 +491,7 @@ app.post("/players", (req, res) => {
     height: Number(req.body.height),
     weight: Number(req.body.weight),
     throwbat: req.body.throwbat,
-    draftYear: Number(req.body.draftYear),
+    draftYear: req.body.draftYear.trim() === "" ? null : Number(req.body.draftYear),
     draftRank: req.body.draftRank,
     source: req.body.source
   });
@@ -486,6 +533,10 @@ app.post("/players/update/:number", (req, res) => {
     return res.status(404).send("選手が見つかりません");
   }
 
+  if (!validPlayerInput(req.body)) {
+    return res.status(400).send("入力内容を確認してください。区分・ポジションを選択し、身長・体重は正の数、ドラフト年は空欄または正の整数で入力してください。");
+  }
+
   players[number].name = req.body.name;
   players[number].status = req.body.status;
   players[number].team = req.body.team;
@@ -495,7 +546,7 @@ app.post("/players/update/:number", (req, res) => {
   players[number].height = Number(req.body.height);
   players[number].weight = Number(req.body.weight);
   players[number].throwbat = req.body.throwbat;
-  players[number].draftYear = Number(req.body.draftYear);
+  players[number].draftYear = req.body.draftYear.trim() === "" ? null : Number(req.body.draftYear);
   players[number].draftRank = req.body.draftRank;
   players[number].source = req.body.source;
   res.redirect("/players");
@@ -768,8 +819,51 @@ app.get("/cars/create", (req, res) => {
   res.redirect("/public/cars_new.html");
 });
 
+// 車両情報の入力チェック（新規登録・更新で共通）
+function validCarInput(body) {
+  if (typeof body.name !== "string" || body.name.trim() === "") {
+    return false;
+  }
+
+  if (!["日産", "トヨタ", "ホンダ", "マツダ", "三菱", "スバル"].includes(body.maker)) {
+    return false;
+  }
+
+  if (!["FR", "4WD", "MR", "FF", "RR"].includes(body.drive)) {
+    return false;
+  }
+
+  if (typeof body.year !== "string" ||
+      typeof body.displacement !== "string" ||
+      typeof body.power !== "string" ||
+      typeof body.weight !== "string") {
+    return false;
+  }
+
+  const year = Number(body.year);
+  const displacement = Number(body.displacement);
+  const power = Number(body.power);
+  const weight = Number(body.weight);
+
+  if (!Number.isInteger(year) || year < 1980 || year > 1999) {
+    return false;
+  }
+
+  if (!Number.isInteger(displacement) || displacement <= 0 ||
+      !Number.isInteger(power) || power <= 0 ||
+      !Number.isInteger(weight) || weight <= 0) {
+    return false;
+  }
+
+  return true;
+}
+
 // 車両新規登録処理
 app.post("/cars", (req, res) => {
+  if (!validCarInput(req.body)) {
+    return res.status(400).send("入力内容を確認してください。メーカー・駆動方式を選択し、発売年は1980～1999年、排気量・最高出力・車両重量は正の整数で入力してください。");
+  }
+
   cars.push({
     id: nextCarId,
     name: req.body.name,
@@ -822,6 +916,10 @@ app.post("/cars/update/:number", (req, res) => {
 
   if (number === -1) {
     return res.status(404).send("車両が見つかりません");
+  }
+
+  if (!validCarInput(req.body)) {
+    return res.status(400).send("入力内容を確認してください。メーカー・駆動方式を選択し、発売年は1980～1999年、排気量・最高出力・車両重量は正の整数で入力してください。");
   }
 
   cars[number].name = req.body.name;
@@ -985,8 +1083,62 @@ app.get("/members/create", (req, res) => {
   res.redirect("/public/members_new.html");
 });
 
+// 部員情報の入力チェック（新規登録・更新で共通）
+function validMemberInput(body) {
+  if (typeof body.name !== "string" || body.name.trim() === "") {
+    return false;
+  }
+
+  // 0と00を区別できるよう，背番号は文字列として扱う．
+  if (typeof body.uniform !== "string" ||
+      !/^[0-9]+$/.test(body.uniform) ||
+      !Number.isSafeInteger(Number(body.uniform))) {
+    return false;
+  }
+
+  // ポジションは1つ以上選択する．複数選択にも対応する．
+  const positions = Array.isArray(body.position)
+    ? body.position : [body.position];
+
+  if (positions.length === 0 ||
+      positions.some(p => !["投手", "捕手", "内野手", "外野手"].includes(p))) {
+    return false;
+  }
+
+  if (!["右投右打", "右投左打", "左投右打", "左投左打", "右投両打", "左投両打"].includes(body.throwbat)) {
+    return false;
+  }
+
+  if (typeof body.height !== "string" || typeof body.weight !== "string") {
+    return false;
+  }
+
+  const height = Number(body.height);
+  const weight = Number(body.weight);
+
+  if (!Number.isFinite(height) || height <= 0 ||
+      !Number.isFinite(weight) || weight <= 0) {
+    return false;
+  }
+
+  if (typeof body.highschool !== "string" || body.highschool.trim() === "" ||
+      typeof body.department !== "string" || body.department.trim() === "") {
+    return false;
+  }
+
+  return true;
+}
+
 // 部員新規登録処理
 app.post("/members", (req, res) => {
+  if (!validMemberInput(req.body)) {
+    return res.status(400).send("入力内容を確認してください。背番号は数字のみ、ポジションは1つ以上、身長・体重は正の数で入力してください。");
+  }
+
+  if (members.some(member => member.uniform === req.body.uniform)) {
+    return res.status(400).send("同じ背番号が登録されています。");
+  }
+
   members.push({
     id: nextMemberId,
     name: req.body.name,
@@ -999,7 +1151,7 @@ app.post("/members", (req, res) => {
     weight: Number(req.body.weight),
     highschool: req.body.highschool,
     department: req.body.department,
-    goal: req.body.goal
+    goal: req.body.goal || ""
   });
 
   nextMemberId += 1;
@@ -1040,6 +1192,15 @@ app.post("/members/update/:number", (req, res) => {
     return res.status(404).send("部員が見つかりません");
   }
 
+  if (!validMemberInput(req.body)) {
+    return res.status(400).send("入力内容を確認してください。背番号は数字のみ、ポジションは1つ以上、身長・体重は正の数で入力してください。");
+  }
+
+  if (members.some(member => member.id !== members[number].id &&
+                            member.uniform === req.body.uniform)) {
+    return res.status(400).send("同じ背番号が登録されています。");
+  }
+
   members[number].name = req.body.name;
   members[number].uniform = req.body.uniform;
   members[number].position = Array.isArray(req.body.position)
@@ -1050,7 +1211,7 @@ app.post("/members/update/:number", (req, res) => {
   members[number].weight = Number(req.body.weight);
   members[number].highschool = req.body.highschool;
   members[number].department = req.body.department;
-  members[number].goal = req.body.goal;
+  members[number].goal = req.body.goal || "";
 
   res.redirect("/members");
 });

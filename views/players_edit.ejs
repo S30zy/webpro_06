@@ -12,11 +12,11 @@
     <input type="text" name="name" value="<%= data.name %>" required><br>
 
     区分：
-    <select name="status">
-  <option value="プロ野球選手" <%= data.status === "プロ野球選手" ? "selected" : "" %>>プロ野球選手</option>
-  <option value="元プロ野球選手" <%= data.status === "元プロ野球選手" ? "selected" : "" %>>元プロ野球選手</option>
-  <option value="プロ注目選手" <%= data.status === "プロ注目選手" ? "selected" : "" %>>プロ注目選手</option>
-</select><br>
+    <select name="status" required>
+      <option value="プロ野球選手" <%= data.status === "プロ野球選手" ? "selected" : "" %>>プロ野球選手</option>
+      <option value="元プロ野球選手" <%= data.status === "元プロ野球選手" ? "selected" : "" %>>元プロ野球選手</option>
+      <option value="プロ注目選手" <%= data.status === "プロ注目選手" ? "selected" : "" %>>プロ注目選手</option>
+    </select><br>
 
     自分と共通する所属チーム：
     <input type="text" name="team" value="<%= data.team %>"><br>
@@ -28,19 +28,25 @@
     <input type="text" name="pastTeam" value="<%= data.pastTeam %>"><br>
 
     ポジション：
-    <input type="text" name="position" value="<%= data.position %>"><br>
+    <select name="position" required>
+      <option value="" disabled <%= !["投手", "捕手", "内野手", "外野手"].includes(data.position) ? "selected" : "" %>>ポジションを選択</option>
+      <option value="投手" <%= data.position === "投手" ? "selected" : "" %>>投手</option>
+      <option value="捕手" <%= data.position === "捕手" ? "selected" : "" %>>捕手</option>
+      <option value="内野手" <%= data.position === "内野手" ? "selected" : "" %>>内野手</option>
+      <option value="外野手" <%= data.position === "外野手" ? "selected" : "" %>>外野手</option>
+    </select><br>
 
     身長（cm）：
-    <input type="number" name="height" value="<%= data.height %>"><br>
+    <input type="number" name="height" min="0.1" step="0.1" value="<%= data.height %>" required><br>
 
     体重（kg）：
-    <input type="number" name="weight" value="<%= data.weight %>"><br>
+    <input type="number" name="weight" min="0.1" step="0.1" value="<%= data.weight %>" required><br>
 
     投打：
     <input type="text" name="throwbat" value="<%= data.throwbat %>"><br>
 
     ドラフト指名年・予定年：
-    <input type="number" name="draftYear" value="<%= data.draftYear %>"><br>
+    <input type="number" name="draftYear" min="1" value="<%= data.draftYear === 0 ? "" : data.draftYear %>"><br>
 
     ドラフト指名順位・評価ランク：
     <input type="text" name="draftRank" value="<%= data.draftRank %>"><br>

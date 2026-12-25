@@ -10,7 +10,8 @@
   <form action="/cars" method="POST">
 
     メーカー：
-    <select name="maker">
+    <select name="maker" required>
+      <option value="" disabled selected>メーカーを選択</option>
       <option value="日産">日産</option>
       <option value="トヨタ">トヨタ</option>
       <option value="ホンダ">ホンダ</option>
@@ -29,22 +30,23 @@
     <input type="text" name="grade"><br>
 
     発売年：
-    <input type="number" name="year" required><br>
+    <input type="number" name="year" min="1980" max="1999" required><br>
 
     排気量（cc）：
-    <input type="number" name="displacement"><br>
+    <input type="number" name="displacement" min="1" required><br>
 
     最高出力（PS）：
-    <input type="number" name="power"><br>
+    <input type="number" name="power" min="1" required><br>
 
     車両重量（kg）：
-    <input type="number" name="weight"><br>
+    <input type="number" name="weight" min="1" required><br>
 
     エンジン型式：
     <input type="text" name="engine"><br>
 
     駆動方式：
-    <select name="drive">
+    <select name="drive" required>
+      <option value="" disabled selected>駆動方式を選択</option>
       <option value="FR">FR</option>
       <option value="4WD">4WD</option>
       <option value="MR">MR</option>

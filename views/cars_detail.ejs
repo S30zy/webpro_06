@@ -11,14 +11,32 @@
 
   <table border="1">
     <tr><th>項目</th><th>データ</th></tr>
+
     <tr><td>メーカー</td><td><%= data.maker %></td></tr>
     <tr><td>車種名</td><td><%= data.name %></td></tr>
-    <tr><td>車両型式</td><td><%= data.model %></td></tr>
-    <tr><td>グレード</td><td><%= data.grade %></td></tr>
-    <tr><td>発売年</td><td><%= data.year %>年</td></tr>
-    <tr><td>排気量</td><td><%= data.displacement ? data.displacement + " cc" : "未登録" %></td></tr>
-    <tr><td>最高出力</td><td><%= data.power ? data.power + " PS" : "未登録" %></td></tr>
-    <tr><td>車両重量</td><td><%= data.weight ? data.weight + " kg" : "未登録" %></td></tr>
+    <tr><td>車両型式</td><td><%= data.model || "未登録" %></td></tr>
+    <tr><td>グレード</td><td><%= data.grade || "未登録" %></td></tr>
+
+    <tr>
+      <td>発売年</td>
+      <td><%= data.year > 0 ? data.year + "年" : "未登録" %></td>
+    </tr>
+
+    <tr>
+      <td>排気量</td>
+      <td><%= data.displacement > 0 ? data.displacement + " cc" : "未登録" %></td>
+    </tr>
+
+    <tr>
+      <td>最高出力</td>
+      <td><%= data.power > 0 ? data.power + " PS" : "未登録" %></td>
+    </tr>
+
+    <tr>
+      <td>車両重量</td>
+      <td><%= data.weight > 0 ? data.weight + " kg" : "未登録" %></td>
+    </tr>
+
     <tr><td>エンジン型式</td><td><%= data.engine || "未登録" %></td></tr>
     <tr><td>駆動方式</td><td><%= data.drive || "未登録" %></td></tr>
     <tr><td>トランスミッション</td><td><%= data.transmission || "未登録" %></td></tr>
@@ -32,18 +50,25 @@
 
   <h2>情報の参照元</h2>
 
+  <% let sourceFound = false; %>
+
   <% if(data.source) { %>
-    <% for(const url of data.source.split(/\r?\n/)) { %>
+    <% for(const line of data.source.split(/\r?\n/)) { %>
+      <% const url = line.trim(); %>
       <% if(url.startsWith("https://") || url.startsWith("http://")) { %>
+        <% sourceFound = true; %>
         <a href="<%= url %>" target="_blank" rel="noopener noreferrer"><%= url %></a><br>
       <% } %>
     <% } %>
-  <% } else { %>
+  <% } %>
+
+  <% if(!sourceFound) { %>
     <p>未登録</p>
   <% } %>
- <a href="/cars/edit/<%= id %>">編集</a><br>
-<a href="/cars/delete/<%= id %>">削除</a><br>
-<a href="/cars/maker/<%= data.maker %>">車両一覧に戻る</a><br>
-<a href="/cars">メーカー一覧に戻る</a>
+
+  <a href="/cars/edit/<%= id %>">編集</a><br>
+  <a href="/cars/delete/<%= id %>">削除</a><br>
+  <a href="/cars/maker/<%= data.maker %>">車両一覧に戻る</a><br>
+  <a href="/cars">メーカー一覧に戻る</a>
 </body>
 </html>

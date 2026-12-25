@@ -9,6 +9,7 @@
 
   <table border="1">
     <tr><th>項目</th><th>データ</th></tr>
+
     <tr><td>ID</td><td><%= data.id %></td></tr>
     <tr><td>選手名</td><td><%= data.name %></td></tr>
     <tr><td>区分</td><td><%= data.status %></td></tr>
@@ -16,22 +17,45 @@
     <tr><td>現在の所属チーム</td><td><%= data.currentTeam %></td></tr>
     <tr><td>過去の所属チーム</td><td><%= data.pastTeam %></td></tr>
     <tr><td>ポジション</td><td><%= data.position %></td></tr>
-    <tr><td>身長</td><td><%= data.height %> cm</td></tr>
-    <tr><td>体重</td><td><%= data.weight %> kg</td></tr>
+
+    <tr>
+      <td>身長</td>
+      <td><%= data.height > 0 ? data.height + " cm" : "未登録" %></td>
+    </tr>
+
+    <tr>
+      <td>体重</td>
+      <td><%= data.weight > 0 ? data.weight + " kg" : "未登録" %></td>
+    </tr>
+
     <tr><td>投打</td><td><%= data.throwbat %></td></tr>
-    <tr><td>ドラフト指名年・予定年</td><td><%= data.draftYear %>年</td></tr>
-    <tr><td>ドラフト指名順位・評価ランク</td><td><%= data.draftRank %></td></tr>
-   <tr>
-  <td>情報の参照元</td>
-  <td>
-    <a href="<%= data.source %>" target="_blank" rel="noopener noreferrer">
-      <%= data.source %>
-    </a>
-  </td>
-</tr>
+
+    <tr>
+      <td>ドラフト指名年・予定年</td>
+      <td><%= data.draftYear > 0 ? data.draftYear + "年" : "未登録" %></td>
+    </tr>
+
+    <tr>
+      <td>ドラフト指名順位・評価ランク</td>
+      <td><%= data.draftRank || "未登録" %></td>
+    </tr>
+
+    <tr>
+      <td>情報の参照元</td>
+      <td>
+        <% if(data.source && /^https?:\/\//.test(data.source)) { %>
+          <a href="<%= data.source %>" target="_blank" rel="noopener noreferrer">
+            <%= data.source %>
+          </a>
+        <% } else { %>
+          未登録
+        <% } %>
+      </td>
+    </tr>
   </table>
-<a href="/players/edit/<%= id %>">編集</a><br>
-<a href="/players/delete/<%= id %>">削除</a><br>
-<a href="/players">選手一覧に戻る</a>
+
+  <a href="/players/edit/<%= id %>">編集</a><br>
+  <a href="/players/delete/<%= id %>">削除</a><br>
+  <a href="/players">選手一覧に戻る</a>
 </body>
 </html>

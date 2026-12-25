@@ -9,18 +9,34 @@
 
   <table border="1">
     <tr><th>項目</th><th>内容</th></tr>
+
     <tr><td>名前</td><td><%= data.name %></td></tr>
     <tr><td>背番号</td><td><%= data.uniform %></td></tr>
-    <tr><td>ポジション</td><td><%= data.position %></td></tr>
-    <tr><td>投打</td><td><%= data.throwbat %></td></tr>
-    <tr><td>身長（cm）</td><td><%= data.height %></td></tr>
-    <tr><td>体重（kg）</td><td><%= data.weight %></td></tr>
+    <tr><td>ポジション</td><td><%= data.position || "未登録" %></td></tr>
+    <tr><td>投打</td><td><%= data.throwbat || "未登録" %></td></tr>
+
+    <tr>
+      <td>身長</td>
+      <td><%= data.height > 0 ? data.height + " cm" : "未登録" %></td>
+    </tr>
+
+    <tr>
+      <td>体重</td>
+      <td><%= data.weight > 0 ? data.weight + " kg" : "未登録" %></td>
+    </tr>
+
     <tr><td>出身高校</td><td><%= data.highschool %></td></tr>
     <tr><td>学科</td><td><%= data.department %></td></tr>
-    <tr><td>大学野球での目標</td><td><%= data.goal || "未回答" %></td></tr>
+
+    <tr>
+      <td>大学野球での目標</td>
+      <td><%= data.goal || "未回答" %></td>
+    </tr>
+
   </table>
-<a href="/members/edit/<%= id %>">編集</a><br>
-<a href="/members/delete/<%= id %>">削除</a><br>
-<a href="/members">部員一覧に戻る</a>
+
+  <a href="/members/edit/<%= id %>">編集</a><br>
+  <a href="/members/delete/<%= id %>">削除</a><br>
+  <a href="/members">部員一覧に戻る</a>
 </body>
 </html>
