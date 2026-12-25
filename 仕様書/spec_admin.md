@@ -28,15 +28,16 @@
 app5.js | サーバの処理及び初期データ
 package.json | 使用するパッケージの情報
 package-lock.json | パッケージのバージョン情報
-public | 新規登録画面などのHTMLファイル
-views | 一覧表示，詳細表示及び編集画面のEJSファイル
-images | 利用者向け仕様書で使用する画像
+public/ | 新規登録画面などのHTMLファイル
+views/ | 一覧表示，詳細表示及び編集画面のEJSファイル
+仕様書/ | 各システムの仕様書及び画面画像
+仕様書/images/ | 利用者向け仕様書で使用する画像
+仕様書/spec_user.md | 利用者向け仕様書
+仕様書/spec_admin.md | 管理者向け仕様書
+仕様書/spec_players.md | 選手紹介システムの開発者向け仕様書
+仕様書/spec_cars.md | スポーツカー一覧システムの開発者向け仕様書
+仕様書/spec_members.md | 野球部1年生紹介システムの開発者向け仕様書
 spec.md | 仕様書一覧
-spec_user.md | 利用者向け仕様書
-spec_admin.md | 管理者向け仕様書
-spec_players.md | 選手紹介システムの開発者向け仕様書
-spec_cars.md | スポーツカー一覧システムの開発者向け仕様書
-spec_members.md | 野球部1年生紹介システムの開発者向け仕様書
 
 ### インストール方法
 
@@ -154,7 +155,7 @@ Failed to lookup view | views内に必要なEJSファイルが存在するか確
 
 ### 関連文書
 
-- [仕様書一覧](spec.md)
+- [仕様書一覧](../spec.md)
 - [利用者向け仕様書](spec_user.md)
 - [選手紹介システムの開発者向け仕様書](spec_players.md)
 - [スポーツカー一覧システムの開発者向け仕様書](spec_cars.md)
