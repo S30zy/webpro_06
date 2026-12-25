@@ -157,6 +157,28 @@ app.get("/janken", (req, res) => {
 });
 
 
+// 3つの自作システムで共通して使う検索処理
+// 管理番号が一致するデータの配列内の位置を返す．
+function findDataIndex(data, id) {
+  for (let i = 0; i < data.length; i++) {
+    if (data[i].id === id) {
+      return i;
+    }
+  }
+  // 見つからなかった場合
+  return -1;
+}
+
+// 入力値が指定された選択肢に含まれているか確認する．
+function isAllowed(choices, value) {
+  for (let i = 0; i < choices.length; i++) {
+    if (choices[i] === value) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // 歴代所属チームのプロ・注目選手紹介システム
 
 let players = [
@@ -439,11 +461,11 @@ function validPlayerInput(body) {
     return false;
   }
 
-  if (!["プロ野球選手", "元プロ野球選手", "プロ注目選手"].includes(body.status)) {
+  if (!isAllowed(["プロ野球選手", "元プロ野球選手", "プロ注目選手"], body.status)) {
     return false;
   }
 
-  if (!["投手", "捕手", "内野手", "外野手"].includes(body.position)) {
+  if (!isAllowed(["投手", "捕手", "内野手", "外野手"], body.position)) {
     return false;
   }
 
@@ -480,6 +502,11 @@ app.post("/players", (req, res) => {
     return res.status(400).send("入力内容を確認してください。区分・ポジションを選択し、身長・体重は正の数、ドラフト年は空欄または正の整数で入力してください。");
   }
 
+  let draftYear = null;
+  if (req.body.draftYear.trim() !== "") {
+    draftYear = Number(req.body.draftYear);
+  }
+
   players.push({
     id: nextPlayerId,
     name: req.body.name,
@@ -491,7 +518,7 @@ app.post("/players", (req, res) => {
     height: Number(req.body.height),
     weight: Number(req.body.weight),
     throwbat: req.body.throwbat,
-    draftYear: req.body.draftYear.trim() === "" ? null : Number(req.body.draftYear),
+    draftYear: draftYear,
     draftRank: req.body.draftRank,
     source: req.body.source
   });
@@ -502,11 +529,13 @@ app.post("/players", (req, res) => {
 // 選手詳細表示
 app.get("/players/:number", (req, res) => {
   const number = Number(req.params.number);
-  const detail = players.find(player => player.id === number);
+  const index = findDataIndex(players, number);
 
-  if (!detail) {
+  if (index === -1) {
     return res.status(404).send("選手が見つかりません");
   }
+
+  const detail = players[index];
 
   res.render("players_detail", {id: number, data: detail});
 });
@@ -514,20 +543,20 @@ app.get("/players/:number", (req, res) => {
 // 選手編集画面
 app.get("/players/edit/:number", (req, res) => {
   const number = Number(req.params.number);
-  const detail = players.find(player => player.id === number);
+  const index = findDataIndex(players, number);
 
-  if (!detail) {
+  if (index === -1) {
     return res.status(404).send("選手が見つかりません");
   }
+
+  const detail = players[index];
 
   res.render("players_edit", {id: number, data: detail});
 });
 
 // 選手更新処理
 app.post("/players/update/:number", (req, res) => {
-  const number = players.findIndex(
-    player => player.id === Number(req.params.number)
-  );
+  const number = findDataIndex(players, Number(req.params.number));
 
   if (number === -1) {
     return res.status(404).send("選手が見つかりません");
@@ -546,7 +575,10 @@ app.post("/players/update/:number", (req, res) => {
   players[number].height = Number(req.body.height);
   players[number].weight = Number(req.body.weight);
   players[number].throwbat = req.body.throwbat;
-  players[number].draftYear = req.body.draftYear.trim() === "" ? null : Number(req.body.draftYear);
+  players[number].draftYear = null;
+  if (req.body.draftYear.trim() !== "") {
+    players[number].draftYear = Number(req.body.draftYear);
+  }
   players[number].draftRank = req.body.draftRank;
   players[number].source = req.body.source;
   res.redirect("/players");
@@ -554,9 +586,7 @@ app.post("/players/update/:number", (req, res) => {
 
 // 選手削除処理
 app.get("/players/delete/:number", (req, res) => {
-  const number = players.findIndex(
-    player => player.id === Number(req.params.number)
-  );
+  const number = findDataIndex(players, Number(req.params.number));
 
   if (number === -1) {
     return res.status(404).send("選手が見つかりません");
@@ -790,10 +820,15 @@ app.get("/cars", (req, res) => {
   let makers = [];
 
   for(let i = 0; i < cars.length; i++) {
-    const maker = makers.find(m => m.name === cars[i].maker);
+    let index = -1;
+    for (let j = 0; j < makers.length; j++) {
+      if (makers[j].name === cars[i].maker) {
+        index = j;
+      }
+    }
 
-    if(maker) {
-      maker.count += 1;
+    if (index !== -1) {
+      makers[index].count += 1;
     } else {
       makers.push({
         name: cars[i].maker,
@@ -808,7 +843,12 @@ app.get("/cars", (req, res) => {
 app.get("/cars/maker/:maker", (req, res) => {
   const maker = req.params.maker;
 
-  const list = cars.filter(car => car.maker === maker);
+  let list = [];
+  for (let i = 0; i < cars.length; i++) {
+    if (cars[i].maker === maker) {
+      list.push(cars[i]);
+    }
+  }
 
   res.render("cars_list", {maker: maker, data: list});
 });
@@ -825,11 +865,11 @@ function validCarInput(body) {
     return false;
   }
 
-  if (!["日産", "トヨタ", "ホンダ", "マツダ", "三菱", "スバル"].includes(body.maker)) {
+  if (!isAllowed(["日産", "トヨタ", "ホンダ", "マツダ", "三菱", "スバル"], body.maker)) {
     return false;
   }
 
-  if (!["FR", "4WD", "MR", "FF", "RR"].includes(body.drive)) {
+  if (!isAllowed(["FR", "4WD", "MR", "FF", "RR"], body.drive)) {
     return false;
   }
 
@@ -888,31 +928,33 @@ app.post("/cars", (req, res) => {
 // 車両詳細表示
 app.get("/cars/:number", (req, res) => {
   const number = Number(req.params.number);
-  const detail = cars.find(car => car.id === number);
+  const index = findDataIndex(cars, number);
 
-  if (!detail) {
+  if (index === -1) {
     return res.status(404).send("車両が見つかりません");
   }
+
+  const detail = cars[index];
 
   res.render("cars_detail", {id: number, data: detail});
 });
 // 車両編集画面
 app.get("/cars/edit/:number", (req, res) => {
   const number = Number(req.params.number);
-  const detail = cars.find(car => car.id === number);
+  const index = findDataIndex(cars, number);
 
-  if (!detail) {
+  if (index === -1) {
     return res.status(404).send("車両が見つかりません");
   }
+
+  const detail = cars[index];
 
   res.render("cars_edit", {id: number, data: detail});
 });
 
 // 車両更新処理
 app.post("/cars/update/:number", (req, res) => {
-  const number = cars.findIndex(
-    car => car.id === Number(req.params.number)
-  );
+  const number = findDataIndex(cars, Number(req.params.number));
 
   if (number === -1) {
     return res.status(404).send("車両が見つかりません");
@@ -941,9 +983,7 @@ app.post("/cars/update/:number", (req, res) => {
 });
 // 車両削除処理
 app.get("/cars/delete/:number", (req, res) => {
-  const number = cars.findIndex(
-    car => car.id === Number(req.params.number)
-  );
+  const number = findDataIndex(cars, Number(req.params.number));
 
   if (number === -1) {
     return res.status(404).send("車両が見つかりません");
@@ -952,8 +992,6 @@ app.get("/cars/delete/:number", (req, res) => {
   cars.splice(number, 1);
   res.redirect("/cars");
 });
-// 千葉工業大学硬式野球部1年生紹介システム
-
 // 千葉工業大学硬式野球部1年生紹介システム
 
 let members = [
@@ -1090,22 +1128,41 @@ function validMemberInput(body) {
   }
 
   // 0と00を区別できるよう，背番号は文字列として扱う．
-  if (typeof body.uniform !== "string" ||
-      !/^[0-9]+$/.test(body.uniform) ||
-      !Number.isSafeInteger(Number(body.uniform))) {
+  if (typeof body.uniform !== "string" || body.uniform === "") {
+    return false;
+  }
+
+  // 背番号の文字を1文字ずつ確認する．
+  for (let i = 0; i < body.uniform.length; i++) {
+    if (body.uniform[i] < "0" || body.uniform[i] > "9") {
+      return false;
+    }
+  }
+
+  // 正確に扱えないほど大きな整数を登録しない．
+  if (!Number.isSafeInteger(Number(body.uniform))) {
     return false;
   }
 
   // ポジションは1つ以上選択する．複数選択にも対応する．
-  const positions = Array.isArray(body.position)
-    ? body.position : [body.position];
+  let positions = [];
+  if (Array.isArray(body.position)) {
+    positions = body.position;
+  } else {
+    positions.push(body.position);
+  }
 
-  if (positions.length === 0 ||
-      positions.some(p => !["投手", "捕手", "内野手", "外野手"].includes(p))) {
+  if (positions.length === 0) {
     return false;
   }
 
-  if (!["右投右打", "右投左打", "左投右打", "左投左打", "右投両打", "左投両打"].includes(body.throwbat)) {
+  for (let i = 0; i < positions.length; i++) {
+    if (!isAllowed(["投手", "捕手", "内野手", "外野手"], positions[i])) {
+      return false;
+    }
+  }
+
+  if (!isAllowed(["右投右打", "右投左打", "左投右打", "左投左打", "右投両打", "左投両打"], body.throwbat)) {
     return false;
   }
 
@@ -1135,17 +1192,22 @@ app.post("/members", (req, res) => {
     return res.status(400).send("入力内容を確認してください。背番号は数字のみ、ポジションは1つ以上、身長・体重は正の数で入力してください。");
   }
 
-  if (members.some(member => member.uniform === req.body.uniform)) {
-    return res.status(400).send("同じ背番号が登録されています。");
+  for (let i = 0; i < members.length; i++) {
+    if (members[i].uniform === req.body.uniform) {
+      return res.status(400).send("同じ背番号が登録されています。");
+    }
+  }
+
+  let position = req.body.position;
+  if (Array.isArray(position)) {
+    position = position.join("・");
   }
 
   members.push({
     id: nextMemberId,
     name: req.body.name,
     uniform: req.body.uniform,
-    position: Array.isArray(req.body.position)
-      ? req.body.position.join("・")
-      : req.body.position || "",
+    position: position,
     throwbat: req.body.throwbat,
     height: Number(req.body.height),
     weight: Number(req.body.weight),
@@ -1161,11 +1223,13 @@ app.post("/members", (req, res) => {
 // 部員詳細表示
 app.get("/members/:number", (req, res) => {
   const number = Number(req.params.number);
-  const detail = members.find(member => member.id === number);
+  const index = findDataIndex(members, number);
 
-  if (!detail) {
+  if (index === -1) {
     return res.status(404).send("部員が見つかりません");
   }
+
+  const detail = members[index];
 
   res.render("members_detail", {id: number, data: detail});
 });
@@ -1173,20 +1237,20 @@ app.get("/members/:number", (req, res) => {
 // 部員編集画面
 app.get("/members/edit/:number", (req, res) => {
   const number = Number(req.params.number);
-  const detail = members.find(member => member.id === number);
+  const index = findDataIndex(members, number);
 
-  if (!detail) {
+  if (index === -1) {
     return res.status(404).send("部員が見つかりません");
   }
+
+  const detail = members[index];
 
   res.render("members_edit", {id: number, data: detail});
 });
 
 // 部員更新処理
 app.post("/members/update/:number", (req, res) => {
-  const number = members.findIndex(
-    member => member.id === Number(req.params.number)
-  );
+  const number = findDataIndex(members, Number(req.params.number));
 
   if (number === -1) {
     return res.status(404).send("部員が見つかりません");
@@ -1196,16 +1260,19 @@ app.post("/members/update/:number", (req, res) => {
     return res.status(400).send("入力内容を確認してください。背番号は数字のみ、ポジションは1つ以上、身長・体重は正の数で入力してください。");
   }
 
-  if (members.some(member => member.id !== members[number].id &&
-                            member.uniform === req.body.uniform)) {
-    return res.status(400).send("同じ背番号が登録されています。");
+  for (let i = 0; i < members.length; i++) {
+    if (members[i].id !== members[number].id &&
+        members[i].uniform === req.body.uniform) {
+      return res.status(400).send("同じ背番号が登録されています。");
+    }
   }
 
   members[number].name = req.body.name;
   members[number].uniform = req.body.uniform;
-  members[number].position = Array.isArray(req.body.position)
-    ? req.body.position.join("・")
-    : req.body.position || "";
+  members[number].position = req.body.position;
+  if (Array.isArray(req.body.position)) {
+    members[number].position = req.body.position.join("・");
+  }
   members[number].throwbat = req.body.throwbat;
   members[number].height = Number(req.body.height);
   members[number].weight = Number(req.body.weight);
@@ -1218,9 +1285,7 @@ app.post("/members/update/:number", (req, res) => {
 
 // 部員削除処理
 app.get("/members/delete/:number", (req, res) => {
-  const number = members.findIndex(
-    member => member.id === Number(req.params.number)
-  );
+  const number = findDataIndex(members, Number(req.params.number));
 
   if (number === -1) {
     return res.status(404).send("部員が見つかりません");
